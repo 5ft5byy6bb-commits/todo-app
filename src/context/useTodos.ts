@@ -1,6 +1,12 @@
 import { createContext, useContext } from 'react'
+import type { AchievementState } from '../achievements'
 import type { DateKey } from '../dates'
 import type { Todo } from '../types'
+
+export interface AchievementToast {
+  key: number
+  achievementId: string
+}
 
 export interface TodoContextValue {
   todos: Todo[]
@@ -10,6 +16,11 @@ export interface TodoContextValue {
   clearCompleted: () => void
   /** Move one or more tasks to another day. */
   moveTodos: (ids: string[], date: DateKey) => void
+
+  achievements: AchievementState
+  /** Pop-ups for newly unlocked achievements. */
+  toasts: AchievementToast[]
+  dismissToast: (key: number) => void
 }
 
 export const TodoContext = createContext<TodoContextValue | null>(null)

@@ -1,0 +1,118 @@
+import { ACHIEVEMENTS, STREAK_ACHIEVEMENTS, currentStreak, type Achievement, type AchievementGroup } from '../achievements'
+import { useTodos } from '../context/useTodos'
+
+const GROUPS: { id: AchievementGroup; title: string; subtitle: string }[] = [
+  { id: 'basics', title: 'Getting started', subtitle: 'Your first steps' },
+  { id: 'milestones', title: 'Milestones', subtitle: 'Tasks completed in total' },
+  { id: 'streaks', title: 'Streaks', subtitle: 'Finish every task of a day, several days in a row' },
+]
+
+const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
+
+export default function AchievementsPage() {
+  const { todos, achievements } = useTodos()
+  const { unlocked, completedCount, bestStreak } = achievements
+
+  const streak = currentStreak(todos)
+  const best = Math.max(bestStreak, streak)
+  const unlockedCount = ACHIEVEMENTS.filter((a) => unlocked[a.id]).length
+  const nextStreak = STREAK_ACHIEVEMENTS.find((a) => a.target! > streak)
+
+  function progressOf(a: Achievement) {
+    if (a.group === 'milestones') return completedCount
+    if (a.group === 'streaks') return best
+    return 0
+  }
+
+  return (
+    <section className="page">
+      <header className="day-header">
+        <div>
+          <div className="eyebrow">Your progress</div>
+          <h1>Achievements</h1>
+        </div>
+      </header>
+
+      <div className="stat-grid">
+        <div className="stat-card">
+          <span className="stat-icon">🔥</span>
+          <span className="stat-value">{days(streak)}</span>
+          <span className="stat-label">Current streak</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-icon">🏆</span>
+          <span className="stat-value">{days(best)}</span>
+          <span className="stat-label">Best streak</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-icon">✅</span>
+          <span className="stat-value">{completedCount.toLocaleString('en-US')}</span>
+          <span className="stat-label">Tasks completed</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-icon">🎖️</span>
+          <span className="stat-value">
+            {unlockedCount}/{ACHIEVEMENTS.length}
+          </span>
+          <span className="stat-label">Unlocked</span>
+        </div>
+      </div>
+
+      {nextStreak && (
+        <div className="progress-card">
+          <div className="progress-text">
+            Next streak: <strong>{nextStreak.icon} {nextStreak.title}</strong>
+            <span className="progress-pct">
+              {streak}/{nextStreak.target}
+            </span>
+          </div>
+          <div className="progress-track">
+            <div className="progress-fill" style={{ width: `${(streak / nextStreak.target!) * 100}%` }} />
+          </div>
+          <p className="hint">
+            {days(nextStreak.target! - streak)} to go. Finish all of today's tasks to{' '}
+            {streak ? 'keep the streak going' : 'start a streak'}.
+          </p>
+        </div>
+      )}
+
+      {GROUPS.map((g) => (
+        <div key={g.id} className="achievement-group">
+          <div className="group-head">
+            <h2>{g.title}</h2>
+            <span className="hint">{g.subtitle}</span>
+          </div>
+          <div className="achievement-grid">
+            {ACHIEVEMENTS.filter((a) => a.group === g.id).map((a) => {
+              const at = unlocked[a.id]
+              const value = progressOf(a)
+              return (
+                <div key={a.id} className={`achievement ${at ? 'is-unlocked' : 'is-locked'}`}>
+                  <span className="achievement-icon" aria-hidden="true">{a.icon}</span>
+                  <div className="achievement-body">
+                    <span className="achievement-title">{a.title}</span>
+                    <span className="achievement-desc">{a.description}</span>
+                    {at ? (
+                      <span className="achievement-meta">
+                        Unlocked {new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </span>
+                    ) : a.target ? (
+                      <span className="achievement-meta">
+                        <span className="mini-track">
+                          <span style={{ width: `${Math.min(value / a.target, 1) * 100}%` }} />
+                        </span>
+                        {Math.min(value, a.target)}/{a.target}
+                      </span>
+                    ) : (
+                      <span className="achievement-meta">🔒 Locked</span>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
+  )
+}

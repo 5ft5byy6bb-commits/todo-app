@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useMatch } from 'react-router-dom'
 import { fromKey, isValidKey, todayKey } from '../dates'
 import { useTodos } from '../context/useTodos'
+import { currentStreak } from '../achievements'
+import AchievementToasts from './AchievementToasts'
 import Calendar from './Calendar'
-import { CalendarIcon, CheckCircle, Circle, Info, ListIcon, Sun } from './Icons'
+import { CalendarIcon, CheckCircle, Circle, Info, ListIcon, Sun, Trophy } from './Icons'
 
 export default function Layout() {
   const { todos } = useTodos()
@@ -22,12 +24,25 @@ export default function Layout() {
   const open = todos.filter((t) => !t.completed).length
   const todayOpen = todos.filter((t) => t.date === today && !t.completed).length
 
+  const streak = currentStreak(todos)
+
   const links = [
     { to: `/day/${today}`, label: 'Today', short: 'Today', count: todayOpen, icon: <Sun /> },
     { to: '/all', label: 'All tasks', short: 'All', count: todos.length, icon: <ListIcon /> },
     { to: '/active', label: 'Open', short: 'Open', count: open, icon: <Circle /> },
     { to: '/completed', label: 'Completed', short: 'Done', count: todos.length - open, icon: <CheckCircle /> },
+    { to: '/achievements', label: 'Achievements', short: 'Awards', count: 0, icon: <Trophy /> },
   ]
+
+  const streakBadge = (
+    <NavLink
+      to="/achievements"
+      className={`streak-badge ${streak ? '' : 'is-zero'}`}
+      title={`Current streak: ${streak} perfect ${streak === 1 ? 'day' : 'days'} in a row`}
+    >
+      🔥 {streak}
+    </NavLink>
+  )
 
   const calendarKey = selected?.slice(0, 7) ?? 'default'
   const shownDate = fromKey(selected ?? today).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -39,6 +54,7 @@ export default function Layout() {
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">✓</span>
           <span>Todo</span>
+          {streakBadge}
         </div>
 
         {/* Remount when the selected month changes so the grid follows the selection. */}
@@ -68,6 +84,7 @@ export default function Layout() {
           <span className="brand-mark" aria-hidden="true">✓</span>
           <span>Todo</span>
         </NavLink>
+        {streakBadge}
         <button
           className={`cal-toggle ${calendarOpen ? 'is-open' : ''}`}
           onClick={() => setCalendarOpen((o) => !o)}
@@ -91,6 +108,8 @@ export default function Layout() {
       <main className="content">
         <Outlet />
       </main>
+
+      <AchievementToasts />
 
       {/* ---------- Mobile bottom tab bar ---------- */}
       <nav className="tabbar" aria-label="Main">
