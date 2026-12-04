@@ -31,7 +31,7 @@ export default function Layout() {
     { to: '/all', label: 'All tasks', short: 'All', count: todos.length, icon: <ListIcon /> },
     { to: '/active', label: 'Open', short: 'Open', count: open, icon: <Circle /> },
     { to: '/completed', label: 'Completed', short: 'Done', count: todos.length - open, icon: <CheckCircle /> },
-    { to: '/achievements', label: 'Achievements', short: 'Awards', count: 0, icon: <Trophy /> },
+    { to: '/achievements', label: 'Achievements', short: 'Achievements', count: 0, icon: <Trophy /> },
   ]
 
   const streakBadge = (

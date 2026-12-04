@@ -1,7 +1,13 @@
 import { addDays, todayKey, type DateKey } from './dates'
 import type { Todo } from './types'
 
-export type AchievementGroup = 'basics' | 'milestones' | 'streaks'
+/**
+ * TEST MODE: click a locked achievement on the achievements page to unlock it,
+ * and show a "Reset all" button. Set to false before real use.
+ */
+export const ACHIEVEMENT_TEST_MODE = true
+
+export type AchievementGroup ='basics' | 'milestones' | 'streaks'
 
 export interface Achievement {
   id: string

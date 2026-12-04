@@ -1,4 +1,7 @@
-import { ACHIEVEMENTS, STREAK_ACHIEVEMENTS, currentStreak, type Achievement, type AchievementGroup } from '../achievements'
+import {
+  ACHIEVEMENT_TEST_MODE,
+  ACHIEVEMENTS,
+  STREAK_ACHIEVEMENTS, currentStreak, type Achievement, type AchievementGroup } from '../achievements'
 import { useTodos } from '../context/useTodos'
 
 const GROUPS: { id: AchievementGroup; title: string; subtitle: string }[] = [
@@ -10,7 +13,7 @@ const GROUPS: { id: AchievementGroup; title: string; subtitle: string }[] = [
 const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
 
 export default function AchievementsPage() {
-  const { todos, achievements } = useTodos()
+  const { todos, achievements, unlockAchievement, resetAchievements } = useTodos()
   const { unlocked, completedCount, bestStreak } = achievements
 
   const streak = currentStreak(todos)
@@ -32,6 +35,17 @@ export default function AchievementsPage() {
           <h1>Achievements</h1>
         </div>
       </header>
+
+      {ACHIEVEMENT_TEST_MODE && (
+        <div className="test-banner">
+          <span>
+            <strong>Test mode:</strong> click a greyed-out achievement to unlock it.
+          </span>
+          <button className="btn btn-soft" onClick={resetAchievements} disabled={unlockedCount === 0}>
+            Reset all
+          </button>
+        </div>
+      )}
 
       <div className="stat-grid">
         <div className="stat-card">
@@ -86,8 +100,24 @@ export default function AchievementsPage() {
             {ACHIEVEMENTS.filter((a) => a.group === g.id).map((a) => {
               const at = unlocked[a.id]
               const value = progressOf(a)
+              const clickable = ACHIEVEMENT_TEST_MODE && !at
               return (
-                <div key={a.id} className={`achievement ${at ? 'is-unlocked' : 'is-locked'}`}>
+                <div
+                  key={a.id}
+                  className={`achievement ${at ? 'is-unlocked' : 'is-locked'} ${clickable ? 'is-clickable' : ''}`}
+                  {...(clickable && {
+                    role: 'button',
+                    tabIndex: 0,
+                    title: 'Test mode: click to unlock',
+                    onClick: () => unlockAchievement(a.id),
+                    onKeyDown: (e: React.KeyboardEvent) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        unlockAchievement(a.id)
+                      }
+                    },
+                  })}
+                >
                   <span className="achievement-icon" aria-hidden="true">{a.icon}</span>
                   <div className="achievement-body">
                     <span className="achievement-title">{a.title}</span>

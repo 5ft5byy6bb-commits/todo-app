@@ -21,6 +21,10 @@ export interface TodoContextValue {
   /** Pop-ups for newly unlocked achievements. */
   toasts: AchievementToast[]
   dismissToast: (key: number) => void
+  /** Test mode: unlock one achievement by hand. */
+  unlockAchievement: (id: string) => void
+  /** Test mode: lock every achievement again (counters and streaks are kept). */
+  resetAchievements: () => void
 }
 
 export const TodoContext = createContext<TodoContextValue | null>(null)

@@ -117,6 +117,8 @@ export function TodoProvider({ children }: { children: ReactNode }) {
     achievements,
     toasts,
     dismissToast,
+    unlockAchievement: (id) => award([id]),
+    resetAchievements: () => setAchievements((prev) => ({ ...prev, unlocked: {} })),
   }
 
   return <TodoContext.Provider value={value}>{children}</TodoContext.Provider>
