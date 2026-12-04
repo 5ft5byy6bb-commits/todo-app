@@ -21,6 +21,9 @@ export interface TodoContextValue {
   /** Pop-ups for newly unlocked achievements. */
   toasts: AchievementToast[]
   dismissToast: (key: number) => void
+  /** Id of a just-reached streak achievement to celebrate full-screen, or null. */
+  streakSplash: string | null
+  closeStreakSplash: () => void
   /** Test mode: unlock one achievement by hand. */
   unlockAchievement: (id: string) => void
   /** Test mode: lock every achievement again (counters and streaks are kept). */

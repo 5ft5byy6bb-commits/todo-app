@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 const COLORS = ['#8b7bff', '#4fa8ff', '#3ddc97', '#ffb547', '#ff6b7a', '#f5f5ff']
 
@@ -15,21 +15,41 @@ function makeConfetti() {
   }))
 }
 
-export default function Celebration({ onClose }: { onClose: () => void }) {
+interface Props {
+  icon: string
+  title: string
+  children: ReactNode
+  /** Small label above the title, e.g. "Streak milestone". */
+  label?: string
+  /** How long it stays before closing by itself, in ms. */
+  duration?: number
+  variant?: 'default' | 'streak'
+  onClose: () => void
+}
+
+/** Full-screen splash with confetti. Closes on click, Escape, or after `duration`. */
+export default function Celebration({ icon, title, children, label, duration = 4500, variant = 'default', onClose }: Props) {
   const [confetti] = useState(makeConfetti)
 
+  // Keep the latest onClose without restarting the timer when the parent re-renders.
+  const onCloseRef = useRef(onClose)
   useEffect(() => {
-    const timer = setTimeout(onClose, 4500)
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  useEffect(() => {
+    const close = () => onCloseRef.current()
+    const timer = setTimeout(close, duration)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('keydown', onKey)
     return () => {
       clearTimeout(timer)
       window.removeEventListener('keydown', onKey)
     }
-  }, [onClose])
+  }, [duration])
 
   return (
-    <div className="celebration" onClick={onClose} role="dialog" aria-live="assertive" aria-label="All tasks done">
+    <div className={`celebration is-${variant}`} onClick={onClose} role="dialog" aria-live="assertive" aria-label={title}>
       <div className="confetti" aria-hidden="true">
         {confetti.map((c) => (
           <span
@@ -51,9 +71,10 @@ export default function Celebration({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="splash">
-        <div className="splash-icon" aria-hidden="true">🎉</div>
-        <h2 className="splash-title">Great job, you did everything you planned!</h2>
-        <p className="splash-sub">Every task for this day is done. Enjoy the rest of it.</p>
+        <div className="splash-icon" aria-hidden="true">{icon}</div>
+        {label && <div className="splash-label">{label}</div>}
+        <h2 className="splash-title">{title}</h2>
+        <p className="splash-sub">{children}</p>
         <span className="splash-hint">Click anywhere to close</span>
       </div>
     </div>

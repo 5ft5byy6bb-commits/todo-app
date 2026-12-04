@@ -5,6 +5,7 @@ import { useTodos } from '../context/useTodos'
 import { currentStreak } from '../achievements'
 import AchievementToasts from './AchievementToasts'
 import Calendar from './Calendar'
+import StreakCelebration from './StreakCelebration'
 import { CalendarIcon, CheckCircle, Circle, Info, ListIcon, Sun, Trophy } from './Icons'
 
 export default function Layout() {
@@ -110,6 +111,7 @@ export default function Layout() {
       </main>
 
       <AchievementToasts />
+      <StreakCelebration />
 
       {/* ---------- Mobile bottom tab bar ---------- */}
       <nav className="tabbar" aria-label="Main">

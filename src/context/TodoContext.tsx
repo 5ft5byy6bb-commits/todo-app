@@ -40,6 +40,7 @@ export function TodoProvider({ children }: { children: ReactNode }) {
   const [todos, setTodos] = useState<Todo[]>(loadTodos)
   const [achievements, setAchievements] = useState<AchievementState>(loadAchievements)
   const [toasts, setToasts] = useState<AchievementToast[]>([])
+  const [streakSplash, setStreakSplash] = useState<string | null>(null)
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(todos))
@@ -62,7 +63,12 @@ export function TodoProvider({ children }: { children: ReactNode }) {
       ...patch,
       unlocked: { ...prev.unlocked, ...Object.fromEntries(fresh.map((id) => [id, now])) },
     }))
+    // The biggest new streak milestone gets a full-screen splash instead of a pop-up.
+    const topStreak = STREAK_ACHIEVEMENTS.filter((a) => fresh.includes(a.id)).at(-1)
+    if (topStreak) setStreakSplash(topStreak.id)
+
     for (const achievementId of fresh) {
+      if (achievementId === topStreak?.id) continue
       const key = nextToastKey++
       setToasts((prev) => [...prev, { key, achievementId }])
       setTimeout(() => dismissToast(key), TOAST_DURATION)
@@ -117,6 +123,8 @@ export function TodoProvider({ children }: { children: ReactNode }) {
     achievements,
     toasts,
     dismissToast,
+    streakSplash,
+    closeStreakSplash: () => setStreakSplash(null),
     unlockAchievement: (id) => award([id]),
     resetAchievements: () => setAchievements((prev) => ({ ...prev, unlocked: {} })),
   }

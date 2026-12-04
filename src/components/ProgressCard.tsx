@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { DateKey } from '../dates'
+import { useTodos } from '../context/useTodos'
 import Celebration from './Celebration'
 
 const AFFIRMATIONS = [
@@ -27,7 +28,8 @@ interface Props {
 }
 
 export default function ProgressCard({ date, done, total }: Props) {
-  const progress = total ? Math.round((done / total) * 100) : 0
+  const { streakSplash } = useTodos()
+  const progress = total ?Math.round((done / total) * 100) : 0
   const allDone = total > 0 && done === total
 
   const [prev, setPrev] = useState({ date, done })
@@ -38,7 +40,8 @@ export default function ProgressCard({ date, done, total }: Props) {
   if (prev.date !== date || prev.done !== done) {
     if (prev.date === date && done > prev.done) {
       setAffirmation({ text: pickAffirmation(affirmation?.text), id: (affirmation?.id ?? 0) + 1 })
-      if (allDone) setCelebrate(true)
+      // A streak milestone reached by the same tick gets its own splash (in Layout) instead.
+      if (allDone && !streakSplash) setCelebrate(true)
     }
     setPrev({ date, done })
   }
@@ -66,7 +69,11 @@ export default function ProgressCard({ date, done, total }: Props) {
         </div>
       </div>
 
-      {celebrate && <Celebration onClose={() => setCelebrate(false)} />}
+      {celebrate && (
+        <Celebration icon="🎉" title="Great job, you did everything you planned!" onClose={() => setCelebrate(false)}>
+          Every task for this day is done. Enjoy the rest of it.
+        </Celebration>
+      )}
     </>
   )
 }
