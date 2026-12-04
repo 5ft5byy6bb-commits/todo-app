@@ -1,27 +1,40 @@
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useMatch } from 'react-router-dom'
-import { isValidKey, todayKey } from '../dates'
+import { fromKey, isValidKey, todayKey } from '../dates'
 import { useTodos } from '../context/useTodos'
 import Calendar from './Calendar'
-import { CheckCircle, Circle, Info, ListIcon, Sun } from './Icons'
+import { CalendarIcon, CheckCircle, Circle, Info, ListIcon, Sun } from './Icons'
 
 export default function Layout() {
   const { todos } = useTodos()
   const today = todayKey()
   const match = useMatch('/day/:date')
   const selected = isValidKey(match?.params.date) ? match.params.date : null
+  const [calendarOpen, setCalendarOpen] = useState(false)
+
+  useEffect(() => {
+    if (!calendarOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setCalendarOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [calendarOpen])
 
   const open = todos.filter((t) => !t.completed).length
   const todayOpen = todos.filter((t) => t.date === today && !t.completed).length
 
   const links = [
-    { to: `/day/${today}`, label: 'Today', count: todayOpen, icon: <Sun /> },
-    { to: '/all', label: 'All tasks', count: todos.length, icon: <ListIcon /> },
-    { to: '/active', label: 'Open', count: open, icon: <Circle /> },
-    { to: '/completed', label: 'Completed', count: todos.length - open, icon: <CheckCircle /> },
+    { to: `/day/${today}`, label: 'Today', short: 'Today', count: todayOpen, icon: <Sun /> },
+    { to: '/all', label: 'All tasks', short: 'All', count: todos.length, icon: <ListIcon /> },
+    { to: '/active', label: 'Open', short: 'Open', count: open, icon: <Circle /> },
+    { to: '/completed', label: 'Completed', short: 'Done', count: todos.length - open, icon: <CheckCircle /> },
   ]
+
+  const calendarKey = selected?.slice(0, 7) ?? 'default'
+  const shownDate = fromKey(selected ?? today).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
   return (
     <div className="shell">
+      {/* ---------- Desktop sidebar ---------- */}
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">✓</span>
@@ -29,7 +42,7 @@ export default function Layout() {
         </div>
 
         {/* Remount when the selected month changes so the grid follows the selection. */}
-        <Calendar key={selected?.slice(0, 7) ?? 'default'} selected={selected} />
+        <Calendar key={calendarKey} selected={selected} />
 
         <nav className="nav" aria-label="Main">
           {links.map((l) => (
@@ -49,9 +62,48 @@ export default function Layout() {
         </nav>
       </aside>
 
+      {/* ---------- Mobile top bar ---------- */}
+      <header className="mobile-bar">
+        <NavLink to="/about" className="brand" aria-label="About">
+          <span className="brand-mark" aria-hidden="true">✓</span>
+          <span>Todo</span>
+        </NavLink>
+        <button
+          className={`cal-toggle ${calendarOpen ? 'is-open' : ''}`}
+          onClick={() => setCalendarOpen((o) => !o)}
+          aria-expanded={calendarOpen}
+          aria-label="Open calendar"
+        >
+          <CalendarIcon size={17} />
+          {shownDate}
+        </button>
+      </header>
+
+      {calendarOpen && (
+        <>
+          <div className="mobile-backdrop" onClick={() => setCalendarOpen(false)} />
+          <div className="mobile-cal">
+            <Calendar key={calendarKey} selected={selected} onPick={() => setCalendarOpen(false)} />
+          </div>
+        </>
+      )}
+
       <main className="content">
         <Outlet />
       </main>
+
+      {/* ---------- Mobile bottom tab bar ---------- */}
+      <nav className="tabbar" aria-label="Main">
+        {links.map((l) => (
+          <NavLink key={l.to} to={l.to} className="tab" onClick={() => setCalendarOpen(false)}>
+            <span className="tab-icon">
+              {l.icon}
+              {l.count > 0 && <span className="tab-badge">{l.count > 99 ? '99+' : l.count}</span>}
+            </span>
+            <span>{l.short}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   )
 }

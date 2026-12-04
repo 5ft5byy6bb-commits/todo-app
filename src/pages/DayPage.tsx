@@ -2,6 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import AddTodoForm from '../components/AddTodoForm'
 import ProgressCard from '../components/ProgressCard'
 import TodoItem from '../components/TodoItem'
+import WeekStrip from '../components/WeekStrip'
 import { Alert, ArrowRight, ChevronLeft, ChevronRight } from '../components/Icons'
 import { useTodos } from '../context/useTodos'
 import { addDays, formatLong, formatShort, isValidKey, relativeLabel, todayKey } from '../dates'
@@ -27,6 +28,8 @@ export default function DayPage() {
 
   return (
     <section className="page">
+      <WeekStrip date={date} />
+
       <header className="day-header">
         <div>
           <div className="eyebrow">{relative ?? (isPast ? 'Past day' : 'Upcoming')}</div>

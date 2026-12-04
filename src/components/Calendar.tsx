@@ -6,8 +6,18 @@ import { ChevronLeft, ChevronRight } from './Icons'
 
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 
-export default function Calendar({ selected }: { selected: DateKey | null }) {
-  const navigate = useNavigate()
+interface Props {
+  selected: DateKey | null
+  /** Called after a day is picked (used to close the mobile calendar). */
+  onPick?: () => void
+}
+
+export default function Calendar({ selected, onPick }: Props) {
+  const routerNavigate = useNavigate()
+  const navigate = (to: string) => {
+    routerNavigate(to)
+    onPick?.()
+  }
   const { todos } = useTodos()
   const today = todayKey()
 

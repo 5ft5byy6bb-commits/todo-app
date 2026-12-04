@@ -43,6 +43,9 @@ export const CheckCircle = (p: IconProps) => (
 export const Info = (p: IconProps) => (
   <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></Svg>
 )
-export const Alert = (p: IconProps) => (
+export const CalendarIcon = (p: IconProps) => (
+  <Svg {...p}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></Svg>
+)
+export const Alert =(p: IconProps) => (
   <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></Svg>
 )

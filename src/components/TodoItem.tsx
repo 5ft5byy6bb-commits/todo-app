@@ -30,8 +30,9 @@ export default function TodoItem({ todo }: { todo: Todo }) {
             className="chip-btn"
             onClick={() => moveTodos([todo.id], target)}
             title={overdue ? 'Move to today' : 'Push to the next day'}
+            aria-label={overdue ? 'Move to today' : 'Push to the next day'}
           >
-            {moveLabel}
+            <span className="chip-label">{moveLabel}</span>
             <ArrowRight size={14} />
           </button>
         )}

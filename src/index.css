@@ -420,14 +420,188 @@ button { font: inherit; color: inherit; }
 .prose { display: flex; flex-direction: column; gap: 12px; color: var(--muted); }
 .prose strong { color: var(--text); }
 
-/* ---------- Responsive ---------- */
+/* ---------- Mobile-only pieces (hidden on desktop) ---------- */
+.mobile-bar, .tabbar, .week-strip, .mobile-cal, .mobile-backdrop { display: none; }
+
+/* ---------- Mobile layout ---------- */
 @media (max-width: 860px) {
-  .shell { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
-  .nav { flex-direction: row; flex-wrap: wrap; }
-  .nav-bottom { margin-top: 0; }
-  .calendar { max-width: 360px; }
-  .content { padding: 28px 16px 60px; }
-  .day-header { flex-direction: column; align-items: flex-start; }
+  :root { --bar-h: 56px; --tab-h: 64px; }
+
+  .shell { display: block; }
+  .sidebar { display: none; }
+
+  /* Top bar */
+  .mobile-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: calc(var(--bar-h) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 14px 0;
+    background: rgba(11, 13, 18, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-bar .brand { padding: 0; color: var(--text); text-decoration: none; }
+  .cal-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .cal-toggle svg { color: var(--accent); }
+  .cal-toggle.is-open { border-color: var(--accent); background: var(--accent-soft); }
+
+  /* Calendar dropdown */
+  .mobile-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(5, 7, 12, 0.6);
+    animation: fade-in 0.2s ease;
+  }
+  .mobile-cal {
+    display: block;
+    position: fixed;
+    top: calc(var(--bar-h) + env(safe-area-inset-top) + 8px);
+    left: 12px;
+    right: 12px;
+    z-index: 46;
+    max-width: 420px;
+    margin: 0 auto;
+    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+    animation: drop-in 0.22s cubic-bezier(0.2, 1, 0.4, 1);
+  }
+  .mobile-cal .calendar { padding: 16px 14px 12px; border-color: var(--border-strong); }
+  .mobile-cal .cal-day { font-size: 0.95rem; }
+  .mobile-cal .icon-btn { width: 38px; height: 38px; }
+
+  /* Bottom tab bar */
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: calc(var(--tab-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(15, 18, 24, 0.9);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+  }
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--faint);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tab.active { color: var(--text); }
+  .tab.active .tab-icon { background: var(--accent-soft); color: var(--accent); }
+  .tab-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 30px;
+    border-radius: 999px;
+    transition: background 0.15s;
+  }
+  .tab-icon svg { width: 20px; height: 20px; }
+  .tab-badge {
+    position: absolute;
+    top: -3px;
+    right: 6px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.62rem;
+    line-height: 17px;
+    text-align: center;
+  }
+
+  /* Content */
+  .content { padding: 16px 14px calc(var(--tab-h) + env(safe-area-inset-bottom) + 28px); }
+  .page { gap: 14px; }
+  h1 { font-size: 1.45rem; }
+  .day-header { margin-bottom: 0; align-items: center; }
+  .day-nav .icon-btn.boxed { display: none; }
+
+  /* Week strip */
+  .week-strip {
+    display: grid;
+    grid-template-columns: 28px repeat(7, 1fr) 28px;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .week-arrow { display: grid; place-items: center; height: 44px; color: var(--faint); }
+  .week-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 0 5px;
+    border-radius: 10px;
+    color: var(--muted);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .week-name { font-size: 0.66rem; font-weight: 600; text-transform: uppercase; color: var(--faint); }
+  .week-num { font-size: 0.98rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .week-dot { width: 4px; height: 4px; border-radius: 50%; }
+  .week-dot.has-open { background: var(--accent-2); }
+  .week-dot.all-done { background: var(--success); }
+  .week-day.is-today .week-num { color: var(--accent); }
+  .week-day.is-selected { background: var(--gradient); color: #fff; }
+  .week-day.is-selected .week-name, .week-day.is-selected .week-num { color: #fff; }
+  .week-day.is-selected .week-dot.has-open, .week-day.is-selected .week-dot.all-done { background: #fff; }
+
+  /* Touch-friendly tasks */
+  .add-input { font-size: 16px; } /* 16px stops iOS from zooming in on focus */
+  .add-form .btn { height: 40px; }
+  .todo { padding: 2px 6px 2px 14px; }
+  .todo-label { padding: 13px 0; gap: 12px; }
+  .checkbox { width: 22px; height: 22px; }
   .todo-actions { opacity: 1; }
+  .chip-btn { height: 34px; padding: 0 12px; }
+  .icon-btn { width: 38px; height: 38px; }
+  .push-all { align-self: stretch; height: 44px; }
+  .section-header { flex-wrap: wrap; gap: 10px; }
+  .progress-text { flex-wrap: wrap; }
+  .splash { padding: 30px 22px 20px; }
+  .splash-title { font-size: 1.3rem; }
 }
+
+/* Very narrow phones: icon-only push button */
+@media (max-width: 400px) {
+  .chip-label { display: none; }
+  .chip-btn { width: 34px; padding: 0; justify-content: center; }
+}
+
+@keyframes drop-in { from { opacity: 0; transform: translateY(-10px) scale(0.98); } }
