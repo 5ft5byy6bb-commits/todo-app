@@ -2,15 +2,15 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 const COLORS = ['#8b7bff', '#4fa8ff', '#3ddc97', '#ffb547', '#ff6b7a', '#f5f5ff']
 
-function makeConfetti() {
-  return Array.from({ length: 70 }, (_, i) => ({
+function makeConfetti(count: number, palette: string[]) {
+  return Array.from({ length: count }, (_, i) => ({
     id: i,
     left: Math.random() * 100,
     delay: Math.random() * 0.6,
     duration: 2.2 + Math.random() * 1.6,
     drift: (Math.random() - 0.5) * 200,
     spin: (Math.random() - 0.5) * 1440,
-    color: COLORS[i % COLORS.length],
+    color: palette[i % palette.length],
     size: 6 + Math.random() * 6,
   }))
 }
@@ -24,12 +24,27 @@ interface Props {
   /** How long it stays before closing by itself, in ms. */
   duration?: number
   variant?: 'default' | 'streak'
+  /** Two theme colours for the streak variant; also used for the confetti. */
+  colors?: [string, string]
+  confettiCount?: number
   onClose: () => void
 }
 
 /** Full-screen splash with confetti. Closes on click, Escape, or after `duration`. */
-export default function Celebration({ icon, title, children, label, duration = 4500, variant = 'default', onClose }: Props) {
-  const [confetti] = useState(makeConfetti)
+export default function Celebration({
+  icon,
+  title,
+  children,
+  label,
+  duration = 4500,
+  variant = 'default',
+  colors,
+  confettiCount = 70,
+  onClose,
+}: Props) {
+  // Theme colours plus white sparkles, or the app's default mix.
+  const [confetti] = useState(() => makeConfetti(confettiCount, colors ? [...colors, '#ffffff'] : COLORS))
+  const themeStyle = colors ? ({ '--c1': colors[0], '--c2': colors[1] } as React.CSSProperties) : undefined
 
   // Keep the latest onClose without restarting the timer when the parent re-renders.
   const onCloseRef = useRef(onClose)
@@ -49,7 +64,14 @@ export default function Celebration({ icon, title, children, label, duration = 4
   }, [duration])
 
   return (
-    <div className={`celebration is-${variant}`} onClick={onClose} role="dialog" aria-live="assertive" aria-label={title}>
+    <div
+      className={`celebration is-${variant}`}
+      style={themeStyle}
+      onClick={onClose}
+      role="dialog"
+      aria-live="assertive"
+      aria-label={title}
+    >
       <div className="confetti" aria-hidden="true">
         {confetti.map((c) => (
           <span
