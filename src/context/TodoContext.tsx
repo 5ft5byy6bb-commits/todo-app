@@ -12,7 +12,7 @@ import { TodoContext, type AchievementToast, type TodoContextValue } from './use
 
 const STORAGE_KEY = 'todo-app:todos'
 const ACHIEVEMENTS_KEY = 'todo-app:achievements'
-const TOAST_DURATION = 5000
+const TOAST_DURATION = 2500 // keep in sync with the toast-out delay in index.css
 
 let nextToastKey = 1
 
