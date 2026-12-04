@@ -478,7 +478,7 @@ button { font: inherit; color: inherit; }
 .toast-title { font-weight: 650; }
 .toast-desc { font-size: 0.82rem; color: var(--muted); }
 @keyframes toast-in { from { opacity: 0; transform: translateX(30px) scale(0.95); } }
-@keyframes toast-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-7.2px); } }
 
 /* ---------- Achievements page ---------- */
 .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
