@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { OLD_UNLOCK_KEY, PASSWORD_HASH, sha256 } from '../password'
+import { OLD_UNLOCK_KEY, PASSWORD_HASHES, sha256 } from '../password'
 
 // Devices unlocked by an older version shouldn't skip the password anymore.
 localStorage.removeItem(OLD_UNLOCK_KEY)
@@ -21,7 +21,7 @@ export default function PasswordGate({ children }: { children: ReactNode }) {
     e.preventDefault()
     if (!password || checking) return
     setChecking(true)
-    const ok = (await sha256(password)) === PASSWORD_HASH
+    const ok = PASSWORD_HASHES.includes(await sha256(password))
     setChecking(false)
     if (ok) {
       setUnlocked(true)

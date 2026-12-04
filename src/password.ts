@@ -1,9 +1,12 @@
 /**
- * SHA-256 hash of the site password (the password itself is never stored).
- * To change the password, replace this with the hash of the new one.
+ * SHA-256 hashes of the passwords that unlock the site (the passwords themselves are never stored).
+ * Any one of them works. To add, change or remove a password, edit this list.
  * Note: this only keeps casual visitors out. The site is static, so it is not real security.
  */
-export const PASSWORD_HASH = '03c5de54b862bc9475e689485f19fb3b94d8e9ed48e77df0cb31f621ebc7c8bb'
+export const PASSWORD_HASHES = [
+  '03c5de54b862bc9475e689485f19fb3b94d8e9ed48e77df0cb31f621ebc7c8bb', // owner
+  'f3e055913a0b1eb0f07317896f9a1bc466b9a50db85a7f882f3ffde9ffb23aca', // friend
+]
 
 /** Where older versions remembered the unlock. No longer used; cleared on load. */
 export const OLD_UNLOCK_KEY = 'todo-app:unlocked'
