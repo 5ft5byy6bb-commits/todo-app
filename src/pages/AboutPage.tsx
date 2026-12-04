@@ -1,3 +1,5 @@
+import { lockApp } from '../password'
+
 export default function AboutPage() {
   return (
     <section className="page">
@@ -15,6 +17,15 @@ export default function AboutPage() {
           on today.
         </p>
         <p>Built with React, TypeScript, Vite and React Router. Tasks are saved in your browser.</p>
+      </div>
+      <div className="card lock-card">
+        <div>
+          <p className="lock-title">Lock this device</p>
+          <p className="hint">Show the password screen again on this device. Your tasks stay saved.</p>
+        </div>
+        <button className="btn btn-soft" onClick={lockApp}>
+          🔒 Lock app
+        </button>
       </div>
     </section>
   )

@@ -596,6 +596,54 @@ button { font: inherit; color: inherit; }
 .mini-track { flex: 1; height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .mini-track span { display: block; height: 100%; background: var(--gradient); border-radius: inherit; }
 
+/* ---------- Password gate ---------- */
+.gate {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 24px 16px;
+}
+.gate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(360px, 100%);
+  padding: 34px 28px 28px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 30px 80px -24px rgba(139, 123, 255, 0.35);
+  animation: pop-in 0.4s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.gate-card.has-error { animation: shake 0.4s ease; }
+.gate-mark { width: 52px; height: 52px; border-radius: 15px; font-size: 1.5rem; margin-bottom: 14px; }
+.gate-title { font-size: 1.5rem; margin-bottom: 6px; }
+.gate-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; }
+.gate-input {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 16px; /* no iOS zoom */
+  color: inherit;
+  text-align: center;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  outline: none;
+}
+.gate-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.has-error .gate-input { border-color: var(--danger); }
+.gate-error { min-height: 1.4em; margin: 8px 0; font-size: 0.82rem; color: var(--danger); }
+.gate-btn { width: 100%; height: 44px; }
+@keyframes shake {
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+.lock-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.lock-title { font-weight: 600; margin-bottom: 2px; }
+
 /* ---------- Mobile-only pieces (hidden on desktop) ---------- */
 .mobile-bar, .tabbar, .week-strip, .mobile-cal, .mobile-backdrop { display: none; }
 
