@@ -20,8 +20,11 @@ export default function AboutPage() {
       </div>
       <div className="card lock-card">
         <div>
-          <p className="lock-title">Lock this device</p>
-          <p className="hint">Show the password screen again on this device. Your tasks stay saved.</p>
+          <p className="lock-title">Lock now</p>
+          <p className="hint">
+            The app asks for the password every time it's opened or reloaded. Lock it right away
+            here. Your tasks stay saved.
+          </p>
         </div>
         <button className="btn btn-soft" onClick={lockApp}>
           🔒 Lock app

@@ -1,10 +1,15 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { PASSWORD_HASH, UNLOCK_KEY, sha256 } from '../password'
+import { OLD_UNLOCK_KEY, PASSWORD_HASH, sha256 } from '../password'
 
-/** Shows a password screen until the right password is entered once on this device. */
+// Devices unlocked by an older version shouldn't skip the password anymore.
+localStorage.removeItem(OLD_UNLOCK_KEY)
+
+/**
+ * Shows a password screen every time the app is opened or reloaded.
+ * The unlock is kept only in memory, never saved on the device.
+ */
 export default function PasswordGate({ children }: { children: ReactNode }) {
-  // The stored value is the hash itself, so changing the password locks every device again.
-  const [unlocked, setUnlocked] = useState(() => localStorage.getItem(UNLOCK_KEY) === PASSWORD_HASH)
+  const [unlocked, setUnlocked] = useState(false)
   const [password, setPassword] = useState('')
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -19,7 +24,6 @@ export default function PasswordGate({ children }: { children: ReactNode }) {
     const ok = (await sha256(password)) === PASSWORD_HASH
     setChecking(false)
     if (ok) {
-      localStorage.setItem(UNLOCK_KEY, PASSWORD_HASH)
       setUnlocked(true)
     } else {
       setError(true)
