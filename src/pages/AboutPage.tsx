@@ -1,5 +1,5 @@
 import { Lock } from '../components/Icons'
-import { lockApp } from '../password'
+import { PASSWORD_LOCK_ENABLED, lockApp } from '../password'
 
 export default function AboutPage() {
   return (
@@ -19,19 +19,21 @@ export default function AboutPage() {
         </p>
         <p>Built with React, TypeScript, Vite and React Router. Tasks are saved in your browser.</p>
       </div>
-      <div className="card lock-card">
-        <div>
-          <p className="lock-title">Lock now</p>
-          <p className="hint">
-            The app asks for the password every time it's opened or reloaded. Lock it right away
-            here. Your tasks stay saved.
-          </p>
+      {PASSWORD_LOCK_ENABLED && (
+        <div className="card lock-card">
+          <div>
+            <p className="lock-title">Lock now</p>
+            <p className="hint">
+              The app asks for the password every time it's opened or reloaded. Lock it right away
+              here. Your tasks stay saved.
+            </p>
+          </div>
+          <button className="btn btn-soft" onClick={lockApp}>
+            <Lock />
+            Lock app
+          </button>
         </div>
-        <button className="btn btn-soft" onClick={lockApp}>
-          <Lock />
-          Lock app
-        </button>
-      </div>
+      )}
     </section>
   )
 }

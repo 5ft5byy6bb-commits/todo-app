@@ -1,3 +1,6 @@
+/** Turns the password screen on or off. Off: the app opens without a password. */
+export const PASSWORD_LOCK_ENABLED = false
+
 /**
  * SHA-256 hashes of the passwords that unlock the site (the passwords themselves are never stored).
  * Any one of them works. To add, change or remove a password, edit this list.
