@@ -1,3 +1,4 @@
+import { Lock } from '../components/Icons'
 import { lockApp } from '../password'
 
 export default function AboutPage() {
@@ -27,7 +28,8 @@ export default function AboutPage() {
           </p>
         </div>
         <button className="btn btn-soft" onClick={lockApp}>
-          🔒 Lock app
+          <Lock />
+          Lock app
         </button>
       </div>
     </section>

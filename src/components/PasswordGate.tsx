@@ -35,8 +35,7 @@ export default function PasswordGate({ children }: { children: ReactNode }) {
   return (
     <div className="gate">
       <form key={attempt} className={`gate-card ${error ? 'has-error' : ''}`} onSubmit={handleSubmit}>
-        <span className="brand-mark gate-mark" aria-hidden="true">✓</span>
-        <h1 className="gate-title">Todo</h1>
+        <h1 className="gate-title wordmark">Todo</h1>
         <p className="gate-sub">This app is private. Enter the password to continue.</p>
         <input
           className="gate-input"

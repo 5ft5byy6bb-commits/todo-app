@@ -1,22 +1,23 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-const COLORS = ['#8b7bff', '#4fa8ff', '#3ddc97', '#ffb547', '#ff6b7a', '#f5f5ff']
+// Violet ink, silver and a little blue: the app's own colours, never a rainbow.
+const COLORS = ['#8b7bff', '#b9b1ff', '#e4e3ec', '#9c9aaa', '#4fa8ff']
 
 function makeConfetti(count: number, palette: string[]) {
   return Array.from({ length: count }, (_, i) => ({
     id: i,
     left: Math.random() * 100,
-    delay: Math.random() * 0.6,
-    duration: 2.2 + Math.random() * 1.6,
-    drift: (Math.random() - 0.5) * 200,
-    spin: (Math.random() - 0.5) * 1440,
+    delay: Math.random() * 0.8,
+    duration: 2.6 + Math.random() * 1.8,
+    drift: (Math.random() - 0.5) * 160,
+    spin: (Math.random() - 0.5) * 900,
     color: palette[i % palette.length],
-    size: 6 + Math.random() * 6,
+    size: 3 + Math.random() * 4,
   }))
 }
 
 interface Props {
-  icon: string
+  icon: ReactNode
   title: string
   children: ReactNode
   /** Small label above the title, e.g. "Streak milestone". */
@@ -42,8 +43,8 @@ export default function Celebration({
   confettiCount = 70,
   onClose,
 }: Props) {
-  // Theme colours plus white sparkles, or the app's default mix.
-  const [confetti] = useState(() => makeConfetti(confettiCount, colors ? [...colors, '#ffffff'] : COLORS))
+  // A milestone's own colours plus silver, or the app's violet and silver.
+  const [confetti] = useState(() => makeConfetti(confettiCount, colors ? [...colors, '#e4e3ec', '#9c9aaa'] : COLORS))
   const themeStyle = colors ? ({ '--c1': colors[0], '--c2': colors[1] } as React.CSSProperties) : undefined
 
   // Keep the latest onClose without restarting the timer when the parent re-renders.
@@ -80,7 +81,7 @@ export default function Celebration({
               {
                 left: `${c.left}%`,
                 width: c.size,
-                height: c.size * 0.45,
+                height: c.size * 0.4,
                 background: c.color,
                 animationDelay: `${c.delay}s`,
                 animationDuration: `${c.duration}s`,

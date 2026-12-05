@@ -10,7 +10,7 @@ function Svg({ size = 16, children }: IconProps & { children: ReactNode }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -54,4 +54,13 @@ export const Trophy = (p: IconProps) => (
 )
 export const Alert = (p: IconProps) => (
   <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></Svg>
+)
+export const Flame = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3c.5 3 3.5 4.5 3.5 8.5a3.5 3.5 0 0 1-7 0c0-1.5.6-2.6 1.5-3.5.2 1.5 1 2.3 1.8 2.5C11 8.5 11 5.5 12 3z" />
+    <path d="M6.5 13.5a5.5 5.5 0 0 0 11 0" />
+  </Svg>
+)
+export const Lock = (p: IconProps) => (
+  <Svg {...p}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Svg>
 )

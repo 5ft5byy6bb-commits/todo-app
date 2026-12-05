@@ -3,6 +3,7 @@ import {
   ACHIEVEMENTS,
   STREAK_ACHIEVEMENTS, currentStreak, type Achievement, type AchievementGroup } from '../achievements'
 import { useTodos } from '../context/useTodos'
+import Medallion from '../components/Medallion'
 
 const GROUPS: { id: AchievementGroup; title: string; subtitle: string }[] = [
   { id: 'basics', title: 'Getting started', subtitle: 'Your first steps' },
@@ -49,22 +50,18 @@ export default function AchievementsPage() {
 
       <div className="stat-grid">
         <div className="stat-card">
-          <span className="stat-icon">🔥</span>
           <span className="stat-value">{days(streak)}</span>
           <span className="stat-label">Current streak</span>
         </div>
         <div className="stat-card">
-          <span className="stat-icon">🏆</span>
           <span className="stat-value">{days(best)}</span>
           <span className="stat-label">Best streak</span>
         </div>
         <div className="stat-card">
-          <span className="stat-icon">✅</span>
           <span className="stat-value">{completedCount.toLocaleString('en-US')}</span>
           <span className="stat-label">Tasks completed</span>
         </div>
         <div className="stat-card">
-          <span className="stat-icon">🎖️</span>
           <span className="stat-value">
             {unlockedCount}/{ACHIEVEMENTS.length}
           </span>
@@ -75,13 +72,13 @@ export default function AchievementsPage() {
       {nextStreak && (
         <div className="progress-card">
           <div className="progress-text">
-            Next streak: <strong>{nextStreak.icon} {nextStreak.title}</strong>
+            Next streak: <strong>{nextStreak.title}</strong>
             <span className="progress-pct">
               {streak}/{nextStreak.target}
             </span>
           </div>
           <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${(streak / nextStreak.target!) * 100}%` }} />
+            <div className="progress-fill" style={{ transform: `scaleX(${streak / nextStreak.target!})` }} />
           </div>
           <p className="hint">
             {days(nextStreak.target! - streak)} to go. Finish all of today's tasks to{' '}
@@ -118,7 +115,7 @@ export default function AchievementsPage() {
                     },
                   })}
                 >
-                  <span className="achievement-icon" aria-hidden="true">{a.icon}</span>
+                  <Medallion achievement={a} unlocked={!!at} size={48} />
                   <div className="achievement-body">
                     <span className="achievement-title">{a.title}</span>
                     <span className="achievement-desc">{a.description}</span>
@@ -129,12 +126,12 @@ export default function AchievementsPage() {
                     ) : a.target ? (
                       <span className="achievement-meta">
                         <span className="mini-track">
-                          <span style={{ width: `${Math.min(value / a.target, 1) * 100}%` }} />
+                          <span style={{ transform: `scaleX(${Math.min(value / a.target, 1)})` }} />
                         </span>
                         {Math.min(value, a.target)}/{a.target}
                       </span>
                     ) : (
-                      <span className="achievement-meta">🔒 Locked</span>
+                      <span className="achievement-meta">Locked</span>
                     )}
                   </div>
                 </div>

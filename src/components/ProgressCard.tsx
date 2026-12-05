@@ -1,20 +1,25 @@
 import { useEffect, useState } from 'react'
 import type { DateKey } from '../dates'
 import { useTodos } from '../context/useTodos'
+import type { Achievement } from '../achievements'
 import Celebration from './Celebration'
+import Medallion from './Medallion'
 
 const AFFIRMATIONS = [
-  'Good job!',
-  'Keep it up!',
-  'Nice work!',
-  "You're on a roll!",
-  'One step closer!',
-  'Well done!',
-  'Crushing it!',
-  'Great progress!',
-  'Look at you go!',
-  'Momentum!',
+  'Good job',
+  'Keep it up',
+  'Nice work',
+  "You're on a roll",
+  'One step closer',
+  'Well done',
+  'Crushing it',
+  'Great progress',
+  'Look at you go',
+  'Momentum',
 ]
+
+// The seal shown when a whole day is done.
+const DAY_SEAL: Achievement = { id: 'day-done', group: 'basics', glyph: 'check', title: 'All done', description: '' }
 
 function pickAffirmation(previous?: string) {
   const options = AFFIRMATIONS.filter((a) => a !== previous)
@@ -29,7 +34,7 @@ interface Props {
 
 export default function ProgressCard({ date, done, total }: Props) {
   const { streakSplash } = useTodos()
-  const progress = total ?Math.round((done / total) * 100) : 0
+  const progress = total ? Math.round((done / total) * 100) : 0
   const allDone = total > 0 && done === total
 
   const [prev, setPrev] = useState({ date, done })
@@ -62,15 +67,19 @@ export default function ProgressCard({ date, done, total }: Props) {
               {affirmation.text}
             </span>
           )}
-          <span className="progress-pct">{allDone ? 'All done ✓' : `${progress}%`}</span>
+          <span className="progress-pct">{allDone ? 'All done' : `${progress}%`}</span>
         </div>
         <div className="progress-track">
-          <div className="progress-fill" style={{ width: `${progress}%` }} />
+          <div className="progress-fill" style={{ transform: `scaleX(${progress / 100})` }} />
         </div>
       </div>
 
       {celebrate && (
-        <Celebration icon="🎉" title="Great job, you did everything you planned!" onClose={() => setCelebrate(false)}>
+        <Celebration
+          icon={<Medallion achievement={DAY_SEAL} unlocked size={96} />}
+          title="Great job, you did everything you planned"
+          onClose={() => setCelebrate(false)}
+        >
           Every task for this day is done. Enjoy the rest of it.
         </Celebration>
       )}

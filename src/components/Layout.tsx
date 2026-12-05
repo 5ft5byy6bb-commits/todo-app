@@ -6,7 +6,7 @@ import { currentStreak } from '../achievements'
 import AchievementToasts from './AchievementToasts'
 import Calendar from './Calendar'
 import StreakCelebration from './StreakCelebration'
-import { CalendarIcon, CheckCircle, Circle, Info, ListIcon, Sun, Trophy } from './Icons'
+import { CalendarIcon, CheckCircle, Circle, Flame, Info, ListIcon, Sun, Trophy } from './Icons'
 
 export default function Layout() {
   const { todos } = useTodos()
@@ -49,7 +49,8 @@ export default function Layout() {
       className={`streak-badge ${streak ? '' : 'is-zero'}`}
       title={`Current streak: ${streak} perfect ${streak === 1 ? 'day' : 'days'} in a row`}
     >
-      🔥 {streak}
+      <Flame />
+      <span>{streak}</span>
     </NavLink>
   )
 
@@ -61,8 +62,7 @@ export default function Layout() {
       {/* ---------- Desktop sidebar ---------- */}
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">✓</span>
-          <span>Todo</span>
+          <span className="wordmark">Todo</span>
           {streakBadge}
         </div>
 
@@ -90,8 +90,7 @@ export default function Layout() {
       {/* ---------- Mobile top bar ---------- */}
       <header className="mobile-bar">
         <NavLink to="/about" className="brand" aria-label="About">
-          <span className="brand-mark" aria-hidden="true">✓</span>
-          <span>Todo</span>
+          <span className="wordmark">Todo</span>
         </NavLink>
         {streakBadge}
         <button
@@ -100,7 +99,7 @@ export default function Layout() {
           aria-expanded={calendarOpen}
           aria-label="Open calendar"
         >
-          <CalendarIcon size={17} />
+          <CalendarIcon />
           {shownDate}
         </button>
       </header>
