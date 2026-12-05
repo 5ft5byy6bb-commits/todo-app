@@ -1,32 +1,20 @@
-# React + TypeScript + Vite
+# Todo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A day-by-day todo app: plan tasks on a calendar, push unfinished ones to the next day, and earn achievements for streaks of perfect days. Dark mode, works on desktop and mobile.
 
-Currently, two official plugins are available:
+**Live:** https://5ft5byy6bb-commits.github.io/todo-app/ (password protected)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Tasks and achievements are saved only in each browser (`localStorage`), so every device and person has their own list.
 
-## React Compiler
+## Develop
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+npm install
+npm run dev     # local server at http://localhost:5173
+npm test        # streak and date tests
+npm run build   # production build into dist/
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Pushing to `main` builds the app and deploys it to GitHub Pages (see `.github/workflows/deploy.yml`).
+
+Passwords are set in `src/password.ts` as SHA-256 hashes. Achievement test mode is the `ACHIEVEMENT_TEST_MODE` flag in `src/achievements.ts`.

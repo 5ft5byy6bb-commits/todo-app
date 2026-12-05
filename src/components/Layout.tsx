@@ -15,6 +15,14 @@ export default function Layout() {
   const selected = isValidKey(match?.params.date) ? match.params.date : null
   const [calendarOpen, setCalendarOpen] = useState(false)
 
+  // Redraw when the tab comes back into view, so "Today" moves on after midnight.
+  const [, setWakeups] = useState(0)
+  useEffect(() => {
+    const onVisible = () => document.visibilityState === 'visible' && setWakeups((n) => n + 1)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [])
+
   useEffect(() => {
     if (!calendarOpen) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setCalendarOpen(false)

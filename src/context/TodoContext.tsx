@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
+  dayStats,
   EMPTY_ACHIEVEMENT_STATE,
   MILESTONE_ACHIEVEMENTS,
   STREAK_ACHIEVEMENTS,
@@ -50,6 +51,17 @@ export function TodoProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify(achievements))
   }, [achievements])
 
+  // Another tab saved: take its data, so this tab doesn't overwrite it with an old copy.
+  // (Saving an unchanged value fires no event, so the tabs don't echo each other.)
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY || e.key === null) setTodos(loadTodos())
+      if (e.key === ACHIEVEMENTS_KEY || e.key === null) setAchievements(loadAchievements())
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
   function dismissToast(key: number) {
     setToasts((prev) => prev.filter((t) => t.key !== key))
   }
@@ -94,8 +106,9 @@ export function TodoProvider({ children }: { children: ReactNode }) {
       ids.push(...MILESTONE_ACHIEVEMENTS.filter((a) => count >= a.target!).map((a) => a.id))
     }
 
-    // Streaks are awarded the moment the last task of a day is finished.
-    if (next.filter((t) => t.date === target.date).every((t) => t.completed)) {
+    // Streaks are awarded the moment the last task of a day is finished,
+    // but never for days still ahead (planning and ticking a future week doesn't count).
+    if (target.date <= todayKey() && dayStats(next).get(target.date)?.open === 0) {
       const streak = streakEndingAt(next, target.date)
       patch.bestStreak = Math.max(achievements.bestStreak, streak)
       ids.push(...STREAK_ACHIEVEMENTS.filter((a) => streak >= a.target!).map((a) => a.id))

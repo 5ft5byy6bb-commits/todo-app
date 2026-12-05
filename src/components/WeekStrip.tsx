@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { dayStats } from '../achievements'
 import { addDays, fromKey, todayKey, type DateKey } from '../dates'
 import { useTodos } from '../context/useTodos'
 import { ChevronLeft, ChevronRight } from './Icons'
@@ -6,6 +7,7 @@ import { ChevronLeft, ChevronRight } from './Icons'
 /** Mobile-only row of the selected day's week (Mon–Sun) for one-tap day switching. */
 export default function WeekStrip({ date }: { date: DateKey }) {
   const { todos } = useTodos()
+  const stats = dayStats(todos)
   const today = todayKey()
   const monday = addDays(date, -((fromKey(date).getDay() + 6) % 7))
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
@@ -16,8 +18,7 @@ export default function WeekStrip({ date }: { date: DateKey }) {
         <ChevronLeft />
       </Link>
       {days.map((d) => {
-        const dayTodos = todos.filter((t) => t.date === d)
-        const hasOpen = dayTodos.some((t) => !t.completed)
+        const s = stats.get(d)
         const classes = ['week-day', d === date && 'is-selected', d === today && 'is-today']
           .filter(Boolean)
           .join(' ')
@@ -27,7 +28,7 @@ export default function WeekStrip({ date }: { date: DateKey }) {
               {fromKey(d).toLocaleDateString('en-US', { weekday: 'narrow' })}
             </span>
             <span className="week-num">{fromKey(d).getDate()}</span>
-            <span className={`week-dot ${dayTodos.length ? (hasOpen ? 'has-open' : 'all-done') : ''}`} />
+            <span className={`week-dot ${s ? (s.open ? 'has-open' : 'all-done') : ''}`} />
           </Link>
         )
       })}

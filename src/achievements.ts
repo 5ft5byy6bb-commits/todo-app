@@ -72,16 +72,21 @@ export const STREAK_ACHIEVEMENTS = streaks
 export const ACHIEVEMENTS: Achievement[] = [...basics, ...milestones, ...streaks]
 export const ACHIEVEMENT_BY_ID = new Map(ACHIEVEMENTS.map((a) => [a.id, a]))
 
-/** A day is perfect when it has at least one task and every task is done. */
-function perfectDays(todos: Todo[]): Set<DateKey> {
-  const stats = new Map<DateKey, { total: number; done: number }>()
+/** Open and done task counts per day. The one place that decides what "all done" means. */
+export function dayStats(todos: Todo[]): Map<DateKey, { open: number; done: number }> {
+  const stats = new Map<DateKey, { open: number; done: number }>()
   for (const t of todos) {
-    const s = stats.get(t.date) ?? { total: 0, done: 0 }
-    s.total++
+    const s = stats.get(t.date) ?? { open: 0, done: 0 }
     if (t.completed) s.done++
+    else s.open++
     stats.set(t.date, s)
   }
-  return new Set([...stats].filter(([, s]) => s.done === s.total).map(([d]) => d))
+  return stats
+}
+
+/** A day is perfect when it has at least one task and every task is done. */
+function perfectDays(todos: Todo[]): Set<DateKey> {
+  return new Set([...dayStats(todos)].filter(([, s]) => s.open === 0).map(([d]) => d))
 }
 
 /** Number of perfect days in a row, counting back from (and including) `date`. */

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { dayStats } from '../achievements'
 import { formatMonth, fromKey, toKey, todayKey, type DateKey } from '../dates'
 import { useTodos } from '../context/useTodos'
 import { ChevronLeft, ChevronRight } from './Icons'
@@ -25,16 +26,7 @@ export default function Calendar({ selected, onPick }: Props) {
   const [view, setView] = useState({ year: initial.getFullYear(), month: initial.getMonth() })
 
   // Open / done counts per day, for the markers under each date.
-  const stats = useMemo(() => {
-    const map = new Map<DateKey, { open: number; done: number }>()
-    for (const t of todos) {
-      const s = map.get(t.date) ?? { open: 0, done: 0 }
-      if (t.completed) s.done++
-      else s.open++
-      map.set(t.date, s)
-    }
-    return map
-  }, [todos])
+  const stats = useMemo(() => dayStats(todos), [todos])
 
   // 6 weeks, starting on the Monday on or before the 1st of the month.
   const first = new Date(view.year, view.month, 1)

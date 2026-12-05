@@ -7,11 +7,14 @@ import AchievementsPage from './pages/AchievementsPage'
 import NotFoundPage from './pages/NotFoundPage'
 import { todayKey } from './dates'
 
+// Works out "today" each time it's shown, not once when the app starts.
+const TodayRedirect = () => <Navigate to={`/day/${todayKey()}`} replace />
+
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Navigate to={`/day/${todayKey()}`} replace />} />
+        <Route index element={<TodayRedirect />} />
         <Route path="day/:date" element={<DayPage />} />
         <Route path="all" element={<TodoListPage filter="all" />} />
         <Route path="active" element={<TodoListPage filter="active" />} />
