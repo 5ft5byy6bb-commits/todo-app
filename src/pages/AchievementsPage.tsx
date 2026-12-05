@@ -3,7 +3,6 @@ import {
   ACHIEVEMENTS,
   STREAK_ACHIEVEMENTS, currentStreak, type Achievement, type AchievementGroup } from '../achievements'
 import { useTodos } from '../context/useTodos'
-import Medallion from '../components/Medallion'
 
 const GROUPS: { id: AchievementGroup; title: string; subtitle: string }[] = [
   { id: 'basics', title: 'Getting started', subtitle: 'Your first steps' },
@@ -115,7 +114,7 @@ export default function AchievementsPage() {
                     },
                   })}
                 >
-                  <Medallion achievement={a} unlocked={!!at} size={48} />
+                  <span className="achievement-icon" aria-hidden="true">{a.icon}</span>
                   <div className="achievement-body">
                     <span className="achievement-title">{a.title}</span>
                     <span className="achievement-desc">{a.description}</span>

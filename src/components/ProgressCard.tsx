@@ -19,7 +19,7 @@ const AFFIRMATIONS = [
 ]
 
 // The seal shown when a whole day is done.
-const DAY_SEAL: Achievement = { id: 'day-done', group: 'basics', glyph: 'check', title: 'All done', description: '' }
+const DAY_SEAL: Achievement = { id: 'day-done', group: 'basics', icon: '✅', glyph: 'check', title: 'All done', description: '' }
 
 function pickAffirmation(previous?: string) {
   const options = AFFIRMATIONS.filter((a) => a !== previous)

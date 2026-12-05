@@ -12,7 +12,8 @@ export type AchievementGroup = 'basics' | 'milestones' | 'streaks'
 export interface Achievement {
   id: string
   group: AchievementGroup
-  /** What is engraved on the medallion: a line glyph for basics, otherwise the target number. */
+  icon: string
+  /** A line glyph, used by the medallion seal. */
   glyph?: 'pencil' | 'check' | 'calendar'
   title: string
   description: string
@@ -30,22 +31,23 @@ export interface AchievementState {
 export const EMPTY_ACHIEVEMENT_STATE: AchievementState = { unlocked: {}, completedCount: 0, bestStreak: 0 }
 
 const basics: Achievement[] = [
-  { id: 'first-task', group: 'basics', glyph: 'pencil', title: 'First entry', description: 'Add your first task' },
-  { id: 'first-done', group: 'basics', glyph: 'check', title: 'First win', description: 'Complete your first task' },
-  { id: 'plan-ahead', group: 'basics', glyph: 'calendar', title: 'Planning ahead', description: 'Plan a task for tomorrow or later' },
+  { id: 'first-task', group: 'basics', icon: '✏️', title: 'First entry', description: 'Add your first task' },
+  { id: 'first-done', group: 'basics', icon: '✅', title: 'First win', description: 'Complete your first task' },
+  { id: 'plan-ahead', group: 'basics', icon: '🗓️', title: 'Planning ahead', description: 'Plan a task for tomorrow or later' },
 ]
 
 const milestones: Achievement[] = (
   [
-    [10, 'Getting things done'],
-    [50, 'Productive'],
-    [100, 'Century'],
-    [500, 'Unstoppable'],
-    [1000, 'Legend'],
+    [10, '🎯', 'Getting things done'],
+    [50, '🚀', 'Productive'],
+    [100, '💯', 'Century'],
+    [500, '🏔️', 'Unstoppable'],
+    [1000, '⭐', 'Legend'],
   ] as const
-).map(([n, title]) => ({
+).map(([n, icon, title]) => ({
   id: `done-${n}`,
   group: 'milestones',
+  icon,
   title,
   description: `Complete ${n.toLocaleString('en-US')} tasks`,
   target: n,
@@ -53,19 +55,19 @@ const milestones: Achievement[] = (
 
 const streaks: Achievement[] = (
   [
-    [1, 'Perfect day', 'Finish every task of a day'],
-    [2, 'Two in a row', '2 perfect days in a row'],
-    [3, 'Hat trick', '3 perfect days in a row'],
-    [5, 'High five', '5 perfect days in a row'],
-    [7, 'One week', 'A full week of perfect days'],
-    [14, 'Two weeks', '14 perfect days in a row'],
-    [30, 'One month', '30 perfect days in a row'],
-    [60, 'Two months', '60 perfect days in a row'],
-    [90, 'Quarter year', '90 perfect days in a row'],
-    [180, 'Half a year', '180 perfect days in a row'],
-    [365, 'One year', '365 perfect days in a row'],
+    [1, '🌱', 'Perfect day', 'Finish every task of a day'],
+    [2, '🔥', 'Two in a row', '2 perfect days in a row'],
+    [3, '⚡', 'Hat trick', '3 perfect days in a row'],
+    [5, '🖐️', 'High five', '5 perfect days in a row'],
+    [7, '📅', 'One week', 'A full week of perfect days'],
+    [14, '💪', 'Two weeks', '14 perfect days in a row'],
+    [30, '🏅', 'One month', '30 perfect days in a row'],
+    [60, '🥇', 'Two months', '60 perfect days in a row'],
+    [90, '🏆', 'Quarter year', '90 perfect days in a row'],
+    [180, '💎', 'Half a year', '180 perfect days in a row'],
+    [365, '👑', 'One year', '365 perfect days in a row'],
   ] as const
-).map(([n, title, description]) => ({ id: `streak-${n}`, group: 'streaks', title, description, target: n }))
+).map(([n, icon, title, description]) => ({ id: `streak-${n}`, group: 'streaks', icon, title, description, target: n }))
 
 export const MILESTONE_ACHIEVEMENTS = milestones
 export const STREAK_ACHIEVEMENTS = streaks

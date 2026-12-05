@@ -1,12 +1,11 @@
 import { ACHIEVEMENT_BY_ID } from '../achievements'
 import { useTodos } from '../context/useTodos'
 import Celebration from './Celebration'
-import Medallion from './Medallion'
 
 interface StreakSplash {
   title: string
   message: string
-  /** Two colours from the milestone's own world: the medallion's enamel and the confetti. */
+  /** Two colours from the milestone's own world: the icon tile and the confetti. */
   colors: [string, string]
   /** How much confetti: bigger milestones get more. */
   confetti: number
@@ -93,7 +92,7 @@ export default function StreakCelebration() {
     <Celebration
       key={achievement.id}
       variant="streak"
-      icon={<Medallion achievement={achievement} unlocked size={112} tint={splash.colors[1]} />}
+      icon={achievement.icon}
       label={`Streak milestone · ${achievement.title}`}
       title={splash.title}
       colors={splash.colors}

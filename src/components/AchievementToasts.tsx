@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { ACHIEVEMENT_BY_ID } from '../achievements'
 import { useTodos } from '../context/useTodos'
-import Medallion from './Medallion'
 
 /** Pop-ups shown when an achievement unlocks. Click one to open the achievements page. */
 export default function AchievementToasts() {
@@ -22,7 +21,7 @@ export default function AchievementToasts() {
               navigate('/achievements')
             }}
           >
-            <Medallion achievement={a} unlocked size={44} />
+            <span className="toast-icon" aria-hidden="true">{a.icon}</span>
             <span className="toast-text">
               <span className="toast-label">Achievement unlocked</span>
               <span className="toast-title">{a.title}</span>
