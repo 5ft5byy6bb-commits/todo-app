@@ -62,7 +62,7 @@ export default function Layout() {
       {/* ---------- Desktop sidebar ---------- */}
       <aside className="sidebar">
         <div className="brand">
-          <span className="wordmark">Todo</span>
+          <span className="wordmark">Todo<span className="wordmark-dot">.</span></span>
           {streakBadge}
         </div>
 
@@ -90,7 +90,7 @@ export default function Layout() {
       {/* ---------- Mobile top bar ---------- */}
       <header className="mobile-bar">
         <NavLink to="/about" className="brand" aria-label="About">
-          <span className="wordmark">Todo</span>
+          <span className="wordmark">Todo<span className="wordmark-dot">.</span></span>
         </NavLink>
         {streakBadge}
         <button

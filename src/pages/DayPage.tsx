@@ -25,6 +25,8 @@ export default function DayPage() {
   const overdue = isToday ? todos.filter((t) => !t.completed && t.date < today) : []
   const next = addDays(date, 1)
   const relative = relativeLabel(date)
+  // "Tuesday, December 8": the weekday is set in italic ink.
+  const [weekday, ...rest] = formatLong(date).split(', ')
 
   return (
     <section className="page">
@@ -33,7 +35,15 @@ export default function DayPage() {
       <header className="day-header">
         <div>
           <div className="eyebrow">{relative ?? (isPast ? 'Past day' : 'Upcoming')}</div>
-          <h1>{formatLong(date)}</h1>
+          <h1>
+            {rest.length ? (
+              <>
+                <em>{weekday},</em> {rest.join(', ')}
+              </>
+            ) : (
+              weekday
+            )}
+          </h1>
         </div>
         <div className="day-nav">
           <Link className="icon-btn boxed" to={`/day/${addDays(date, -1)}`} aria-label="Previous day">
