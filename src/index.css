@@ -804,6 +804,149 @@ button { font: inherit; color: inherit; }
 .gate-error { min-height: 20px; margin: 10px 0; font-size: 13px; color: var(--danger); }
 .gate-btn { width: 100%; height: 46px; border-radius: 12px; }
 
+/* ---------- Intro ---------- */
+/* The app waits underneath, pulled back and out of focus, until the logo is clicked. */
+.intro-stage.is-idle, .intro-stage.is-opening {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  transform-origin: var(--x, 50%) var(--y, 50%);
+}
+.intro-stage.is-idle { transform: scale(0.9); filter: blur(12px); opacity: 0; }
+.intro-stage.is-opening { animation: stage-in 1300ms cubic-bezier(0.65, 0, 0.2, 1) forwards; }
+
+@property --r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+.intro {
+  --r: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background:
+    radial-gradient(900px 520px at 50% 42%, rgba(139, 123, 255, 0.09), transparent 65%),
+    radial-gradient(700px 420px at 8% 108%, rgba(79, 168, 255, 0.035), transparent 60%),
+    var(--bg);
+  -webkit-mask: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) + 2px));
+  mask: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) + 2px));
+}
+.intro.is-opening { animation: intro-open 1300ms cubic-bezier(0.7, 0, 0.25, 1) forwards; }
+
+.intro-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(640px, 120vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 123, 255, 0.16), transparent 62%);
+  animation: glow-breathe 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.intro-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  transform-origin: var(--x) var(--y);
+}
+.intro.is-opening .intro-center { animation: logo-dive 1100ms cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+.intro.is-opening .intro-date, .intro.is-opening .intro-hint { animation: fade-out 300ms var(--ease) forwards; }
+
+.intro-date {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  opacity: 0;
+  animation: rise-in 900ms var(--ease) 700ms forwards;
+}
+
+.intro-logo {
+  padding: 0 0.1em;
+  border: none;
+  border-radius: 24px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 500ms var(--ease);
+}
+.intro-logo:hover { transform: scale(1.03); }
+.intro-logo:active { transform: scale(0.98); }
+.intro-logo:focus-visible { outline-offset: 8px; }
+.intro-wordmark {
+  display: inline-block;
+  font-size: clamp(96px, 22vw, 184px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #f1f1f6;
+  text-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  animation: logo-in 1400ms var(--ease) both;
+}
+/* The full stop is a real circle, so the zoom can aim at its exact centre */
+.intro-dot {
+  display: inline-block;
+  width: 0.13em;
+  height: 0.13em;
+  margin-left: 0.035em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c9c2ff, var(--accent) 55%, var(--accent-lo));
+  animation: dot-in 700ms var(--ease) 600ms both, dot-glow 3s ease-in-out 1300ms infinite;
+}
+.intro-logo:hover .intro-dot { box-shadow: 0 0 26px 4px rgba(139, 123, 255, 0.8); }
+
+.intro-hint {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--muted);
+  opacity: 0;
+  animation: rise-in 900ms var(--ease) 1100ms forwards;
+}
+.intro-hint-line { width: 32px; height: 1px; background: linear-gradient(90deg, transparent, rgba(139, 123, 255, 0.7)); }
+.intro-hint-line:last-child { transform: scaleX(-1); }
+.hint-touch { display: none; }
+@media (hover: none) {
+  .hint-desktop { display: none; }
+  .hint-touch { display: inline; }
+}
+
+@keyframes intro-open {
+  0%, 30% { --r: 0px; }
+  100% { --r: 160vmax; }
+}
+@keyframes logo-dive {
+  0% { transform: scale(1); opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: scale(16); opacity: 0; }
+}
+@keyframes stage-in {
+  0%, 15% { transform: scale(0.9); filter: blur(12px); opacity: 0; }
+  100% { transform: none; filter: none; opacity: 1; }
+}
+@keyframes logo-in { from { opacity: 0; transform: scale(0.96); filter: blur(14px); letter-spacing: 0.04em; } }
+@keyframes dot-in { from { opacity: 0; transform: translateY(-0.3em) scale(0.4); } }
+@keyframes dot-glow {
+  0%, 100% { box-shadow: 0 0 10px 0 rgba(139, 123, 255, 0.45); }
+  50% { box-shadow: 0 0 24px 3px rgba(139, 123, 255, 0.85); }
+}
+@keyframes glow-breathe {
+  0%, 100% { opacity: 0.7; scale: 1; }
+  50% { opacity: 1; scale: 1.08; }
+}
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade-out { to { opacity: 0; } }
+
 /* ---------- Motion ---------- */
 @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
 @keyframes splash-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
@@ -825,7 +968,7 @@ button { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .confetti { display: none; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
 /* ---------- Mobile-only pieces (hidden on desktop) ---------- */
