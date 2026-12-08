@@ -813,12 +813,9 @@ button { font: inherit; color: inherit; }
   transform-origin: var(--x, 50%) var(--y, 50%);
 }
 .intro-stage.is-idle { transform: scale(0.9); filter: blur(12px); opacity: 0; }
-.intro-stage.is-opening { animation: stage-in 1300ms cubic-bezier(0.65, 0, 0.2, 1) forwards; }
-
-@property --r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.intro-stage.is-opening { animation: stage-in 1500ms cubic-bezier(0.5, 0, 0.2, 1) forwards; }
 
 .intro {
-  --r: 0px;
   position: fixed;
   inset: 0;
   z-index: 250;
@@ -826,10 +823,9 @@ button { font: inherit; color: inherit; }
     radial-gradient(900px 520px at 50% 42%, rgba(139, 123, 255, 0.09), transparent 65%),
     radial-gradient(700px 420px at 8% 108%, rgba(79, 168, 255, 0.035), transparent 60%),
     var(--bg);
-  -webkit-mask: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) + 2px));
-  mask: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) + 2px));
+  -webkit-mask: radial-gradient(circle at var(--x) var(--y), transparent var(--r, 0px), #000 calc(var(--r, 0px) + 1px));
+  mask: radial-gradient(circle at var(--x) var(--y), transparent var(--r, 0px), #000 calc(var(--r, 0px) + 1px));
 }
-.intro.is-opening { animation: intro-open 1300ms cubic-bezier(0.7, 0, 0.25, 1) forwards; }
 
 .intro-glow {
   position: absolute;
@@ -854,9 +850,12 @@ button { font: inherit; color: inherit; }
   gap: 18px;
   padding: 24px;
   text-align: center;
+  /* Script drives --s during the dive; the zoom centres on the hole of the "o" */
+  transform: scale(var(--s, 1));
   transform-origin: var(--x) var(--y);
 }
-.intro.is-opening .intro-center { animation: logo-dive 1100ms cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+.intro.is-opening .intro-logo { transition: none; }
+.intro.is-opening .intro-glow { animation: fade-out 400ms var(--ease) forwards; }
 .intro.is-opening .intro-date, .intro.is-opening .intro-hint { animation: fade-out 300ms var(--ease) forwards; }
 
 .intro-date {
@@ -900,6 +899,7 @@ button { font: inherit; color: inherit; }
   background: radial-gradient(circle at 35% 30%, #c9c2ff, var(--accent) 55%, var(--accent-lo));
   animation: dot-in 700ms var(--ease) 600ms both, dot-glow 3s ease-in-out 1300ms infinite;
 }
+.intro-baseline { display: inline-block; width: 0; height: 0; }
 .intro-logo:hover .intro-dot { box-shadow: 0 0 26px 4px rgba(139, 123, 255, 0.8); }
 
 .intro-hint {
@@ -921,17 +921,8 @@ button { font: inherit; color: inherit; }
   .hint-touch { display: inline; }
 }
 
-@keyframes intro-open {
-  0%, 30% { --r: 0px; }
-  100% { --r: 160vmax; }
-}
-@keyframes logo-dive {
-  0% { transform: scale(1); opacity: 1; }
-  60% { opacity: 1; }
-  100% { transform: scale(16); opacity: 0; }
-}
 @keyframes stage-in {
-  0%, 15% { transform: scale(0.9); filter: blur(12px); opacity: 0; }
+  0%, 30% { transform: scale(0.9); filter: blur(12px); opacity: 0; }
   100% { transform: none; filter: none; opacity: 1; }
 }
 @keyframes logo-in { from { opacity: 0; transform: scale(0.96); filter: blur(14px); letter-spacing: 0.04em; } }
