@@ -62,8 +62,9 @@ export default function Intro({ children }: { children: ReactNode }) {
       return
     }
     let frame = 0
-    const start = performance.now()
+    let start: number | undefined
     const tick = (now: number) => {
+      start ??= now
       const t = Math.min((now - start) / DURATION, 1)
       const scale = Math.exp(Math.log(MAX_SCALE) * easeIn(t))
       el.style.setProperty('--s', String(scale))
@@ -73,7 +74,7 @@ export default function Intro({ children }: { children: ReactNode }) {
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [phase])
+  }, [phase, target.r])
 
   function finish() {
     setPhase('done')
