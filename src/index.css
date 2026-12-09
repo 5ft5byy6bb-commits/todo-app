@@ -1270,3 +1270,68 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .lang-text:hover { color: var(--accent); }
+
+/* ---------- Guide / Info page ---------- */
+.guide-intro { margin: -4px 0 4px; max-width: 56ch; font-size: 15px; line-height: 23px; color: var(--text-2); }
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 20px;
+  background: var(--sheen), var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--edge);
+  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.guide-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--edge), 0 18px 40px -28px rgba(0, 0, 0, 0.9);
+  transform: translateY(-2px);
+}
+.guide-pic {
+  margin-bottom: 16px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: radial-gradient(360px 180px at 30% 0%, rgba(139, 123, 255, 0.07), transparent 70%), #0d0e14;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.guide-art { display: block; width: 100%; height: auto; }
+.guide-card-title { margin: 0 2px 6px; font-size: 17px; line-height: 22px; letter-spacing: -0.01em; }
+.guide-card-body { margin: 0 2px; font-size: 13.5px; line-height: 20px; color: var(--text-2); }
+
+/* Illustration palette */
+.art-bg { fill: #0d0e14; stroke: var(--line); stroke-width: 1; }
+.art-cell { fill: rgba(255, 255, 255, 0.05); }
+.art-chip { fill: rgba(255, 255, 255, 0.07); }
+.art-track { fill: rgba(255, 255, 255, 0.07); }
+.art-accent { fill: var(--accent); }
+.art-accent-soft { fill: rgba(139, 123, 255, 0.2); }
+.art-accent-dot { fill: var(--accent-ink); }
+.art-on-accent { fill: rgba(255, 255, 255, 0.92); }
+.art-ink-2 { fill: var(--text-2); }
+.art-muted { fill: var(--muted); }
+.art-dot { fill: var(--accent-ink); }
+.art-ring { fill: none; stroke: rgba(255, 255, 255, 0.3); stroke-width: 1; stroke-dasharray: 0.1 2.4; stroke-linecap: round; }
+.art-flame { fill: var(--accent-ink); }
+.art-phone { fill: #111219; stroke: var(--line-strong); stroke-width: 1.5; }
+.art-warn-fill { fill: rgba(240, 120, 110, 0.9); }
+.art-warn-ink { fill: #1a0f10; }
+.art-warn-soft { fill: rgba(240, 120, 110, 0.35); }
+
+.art-strike { stroke: var(--muted); stroke-width: 1.5; }
+.art-stroke-circle { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.art-stroke-line { stroke: var(--line-strong); stroke-width: 1; }
+.art-stroke-muted { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.art-stroke-ink { fill: none; stroke: var(--text-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.art-stroke-on-accent { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.art-stroke-accent { fill: none; stroke: var(--accent-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.art-stroke-accent-bold { fill: none; stroke: var(--accent-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.art-dash { stroke-dasharray: 4 4; }
+.art-dash-rect { stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.art-text-on-accent { fill: #fff; font-family: 'Geist Variable', sans-serif; font-size: 15px; font-weight: 600; text-anchor: middle; }
+.art-text-muted { fill: var(--muted); font-family: 'Geist Variable', sans-serif; font-size: 15px; font-weight: 600; text-anchor: middle; }

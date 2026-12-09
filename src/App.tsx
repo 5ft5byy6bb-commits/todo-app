@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import DayPage from './pages/DayPage'
 import TodoListPage from './pages/TodoListPage'
 import AboutPage from './pages/AboutPage'
+import GuidePage from './pages/GuidePage'
 import AchievementsPage from './pages/AchievementsPage'
 import NotFoundPage from './pages/NotFoundPage'
 import { todayKey } from './dates'
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="completed" element={<TodoListPage filter="completed" />} />
         <Route path="achievements" element={<AchievementsPage />} />
         <Route path="about" element={<AboutPage />} />
+        <Route path="guide" element={<GuidePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

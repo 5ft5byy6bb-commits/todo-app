@@ -6,7 +6,7 @@ import { currentStreak } from '../achievements'
 import AchievementToasts from './AchievementToasts'
 import Calendar from './Calendar'
 import StreakCelebration from './StreakCelebration'
-import { CalendarIcon, CheckCircle, Circle, Flame, Info, ListIcon, LogOut, Sun, Trophy } from './Icons'
+import { BookOpen, CalendarIcon, CheckCircle, Circle, Flame, Info, ListIcon, LogOut, Sun, Trophy } from './Icons'
 import { signOut } from '../supabase'
 import { locale, useT } from '../i18n'
 import LanguageSwitch from './LanguageSwitch'
@@ -47,6 +47,15 @@ export default function Layout() {
     { to: '/achievements', label: t.achievements, short: t.achievements, count: 0, icon: <Trophy /> },
   ]
 
+  // The mobile tab bar swaps "All tasks" for the Info guide.
+  const tabLinks = [
+    { to: `/day/${today}`, short: t.today, count: todayOpen, icon: <Sun /> },
+    { to: '/guide', short: t.info, count: 0, icon: <BookOpen /> },
+    { to: '/active', short: t.open, count: open, icon: <Circle /> },
+    { to: '/completed', short: t.done, count: todos.length - open, icon: <CheckCircle /> },
+    { to: '/achievements', short: t.achievements, count: 0, icon: <Trophy /> },
+  ]
+
   const streakBadge = (
     <NavLink
       to="/achievements"
@@ -84,6 +93,10 @@ export default function Layout() {
         </nav>
 
         <nav className="nav nav-bottom" aria-label={t.secondary}>
+          <NavLink to="/guide" className="nav-link">
+            <BookOpen />
+            <span className="nav-label">{t.info}</span>
+          </NavLink>
           <NavLink to="/about" className="nav-link">
             <Info />
             <span className="nav-label">{t.about}</span>
@@ -135,7 +148,7 @@ export default function Layout() {
 
       {/* ---------- Mobile bottom tab bar ---------- */}
       <nav className="tabbar" aria-label={t.main}>
-        {links.map((l) => (
+        {tabLinks.map((l) => (
           <NavLink key={l.to} to={l.to} className="tab" onClick={() => setCalendarOpen(false)}>
             <span className="tab-icon">
               {l.icon}

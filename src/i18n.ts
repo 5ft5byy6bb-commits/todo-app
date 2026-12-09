@@ -79,6 +79,7 @@ const en = {
     done: 'Done',
     achievements: 'Achievements',
     about: 'About',
+    info: 'Info',
     logOut: 'Log out',
     openCalendar: 'Open calendar',
     main: 'Main',
@@ -215,6 +216,21 @@ const en = {
     } as Record<Achievement['group'], [string, string]>,
   },
 
+  guide: {
+    eyebrow: 'How it works',
+    title: 'What you can do',
+    intro: 'A quick tour of everything Todo can do.',
+    cards: [
+      ['Plan day by day', 'Pick any day in the calendar to see and add its tasks. Today is always one tap away.'],
+      ['Add and tick off', "Write a task, press Add, then check it off when it's done. A progress bar fills as the day gets done."],
+      ['Nothing slips through', 'Not finished? Push a task to the next day, or move every open one at once. Leftovers from past days show up as overdue on today.'],
+      ['Streaks and achievements', 'Finish every task of a day for a perfect day. Chain them into a streak and unlock achievements along the way.'],
+      ['Swipe between days', 'On a phone, swipe left or right anywhere to jump to the next or previous day.'],
+      ['One account, every device', 'Your tasks live in your account, so they match on your phone and your computer. Stay signed in with Remember me, or log out anytime.'],
+      ['English and German', 'Switch the whole app between English and German whenever you like.'],
+    ] as [string, string][],
+  },
+
   /** Title and description of an achievement. */
   achievement: (a: Achievement) => ({ title: a.title, description: a.description }),
 }
@@ -281,7 +297,8 @@ const de: Messages = {
     completed: 'Erledigt',
     done: 'Erledigt',
     achievements: 'Erfolge',
-    about: 'Info',
+    about: 'Über',
+    info: 'Info',
     logOut: 'Abmelden',
     openCalendar: 'Kalender öffnen',
     main: 'Hauptmenü',
@@ -415,6 +432,21 @@ const de: Messages = {
       milestones: ['Meilensteine', 'Insgesamt erledigte Aufgaben'],
       streaks: ['Serien', 'Erledige alle Aufgaben eines Tages, mehrere Tage in Folge'],
     },
+  },
+
+  guide: {
+    eyebrow: 'So funktioniert es',
+    title: 'Was du tun kannst',
+    intro: 'Ein kurzer Überblick über alles, was Todo kann.',
+    cards: [
+      ['Tag für Tag planen', 'Wähle im Kalender einen beliebigen Tag, um seine Aufgaben zu sehen und hinzuzufügen. Heute ist immer nur einen Tipp entfernt.'],
+      ['Hinzufügen und abhaken', 'Schreib eine Aufgabe, tippe auf Hinzufügen und hak sie ab, wenn sie erledigt ist. Ein Fortschrittsbalken füllt sich mit dem Tag.'],
+      ['Nichts geht verloren', 'Nicht geschafft? Verschiebe eine Aufgabe auf den nächsten Tag oder alle offenen auf einmal. Reste früherer Tage erscheinen heute als überfällig.'],
+      ['Serien und Erfolge', 'Erledige alle Aufgaben eines Tages für einen perfekten Tag. Reihe sie zu einer Serie aneinander und schalte dabei Erfolge frei.'],
+      ['Zwischen Tagen wischen', 'Wische auf dem Handy irgendwo nach links oder rechts, um zum nächsten oder vorherigen Tag zu springen.'],
+      ['Ein Konto, jedes Gerät', 'Deine Aufgaben liegen in deinem Konto, also sind sie auf Handy und Computer gleich. Bleib mit „Angemeldet bleiben“ angemeldet oder melde dich jederzeit ab.'],
+      ['Englisch und Deutsch', 'Stell die ganze App jederzeit zwischen Englisch und Deutsch um.'],
+    ],
   },
 
   achievement: (a) => {
