@@ -1,6 +1,6 @@
 import { Lock } from '../components/Icons'
 import { useAccount } from '../context/useAccount'
-import { supabase } from '../supabase'
+import { signOut } from '../supabase'
 
 export default function AboutPage() {
   const { username, isAdmin } = useAccount()
@@ -30,7 +30,7 @@ export default function AboutPage() {
           <p className="lock-title">Signed in</p>
           <p className="hint">{username}{isAdmin && ' · Admin'}</p>
         </div>
-        <button className="btn btn-soft" onClick={() => supabase.auth.signOut()}>
+        <button className="btn btn-soft" onClick={signOut}>
           <Lock />
           Sign out
         </button>

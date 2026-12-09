@@ -73,3 +73,6 @@ export const EyeOff = (p: IconProps) => (
     <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /><path d="M3 3l18 18" />
   </Svg>
 )
+export const LogOut = (p: IconProps) => (
+  <Svg {...p}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></Svg>
+)

@@ -6,7 +6,8 @@ import { currentStreak } from '../achievements'
 import AchievementToasts from './AchievementToasts'
 import Calendar from './Calendar'
 import StreakCelebration from './StreakCelebration'
-import { CalendarIcon, CheckCircle, Circle, Flame, Info, ListIcon, Sun, Trophy } from './Icons'
+import { CalendarIcon, CheckCircle, Circle, Flame, Info, ListIcon, LogOut, Sun, Trophy } from './Icons'
+import { signOut } from '../supabase'
 
 export default function Layout() {
   const { todos } = useTodos()
@@ -84,6 +85,10 @@ export default function Layout() {
             <Info />
             <span className="nav-label">About</span>
           </NavLink>
+          <button type="button" className="nav-link nav-button" onClick={signOut}>
+            <LogOut />
+            <span className="nav-label">Log out</span>
+          </button>
         </nav>
       </aside>
 
@@ -101,6 +106,9 @@ export default function Layout() {
         >
           <CalendarIcon />
           {shownDate}
+        </button>
+        <button type="button" className="icon-round" onClick={signOut} aria-label="Log out" title="Log out">
+          <LogOut size={18} />
         </button>
       </header>
 

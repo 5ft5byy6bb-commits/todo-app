@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { AccountContext, type Account } from '../context/useAccount'
-import { supabase } from '../supabase'
+import { setRememberMe, supabase, wantsRememberMe } from '../supabase'
 import { Eye, EyeOff } from './Icons'
 
 type Mode = 'signin' | 'signup'
@@ -60,6 +60,7 @@ function AuthForm() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [remember, setRemember] = useState(wantsRememberMe)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -86,6 +87,7 @@ function AuthForm() {
         return
       }
     }
+    setRememberMe(remember)
     const { error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(username), password })
     if (error) fail(error.message === 'Invalid login credentials' ? 'Wrong username or password.' : error.message)
     else clearInviteFromUrl()
@@ -143,6 +145,10 @@ function AuthForm() {
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
+        <label className="remember-me">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          <span>Remember me</span>
+        </label>
         <p className="gate-error" role="alert">{error || ' '}</p>
         <button className="btn btn-primary gate-btn" type="submit" disabled={!username || !password || busy}>
           {signup ? 'Create account' : 'Sign in'}
