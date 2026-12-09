@@ -4,8 +4,7 @@ import { dayStats } from '../achievements'
 import { formatMonth, fromKey, toKey, todayKey, type DateKey } from '../dates'
 import { useTodos } from '../context/useTodos'
 import { ChevronLeft, ChevronRight } from './Icons'
-
-const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+import { locale, useT } from '../i18n'
 
 interface Props {
   selected: DateKey | null
@@ -20,6 +19,7 @@ export default function Calendar({ selected, onPick }: Props) {
     onPick?.()
   }
   const { todos } = useTodos()
+  const t = useT().calendar
   const today = todayKey()
 
   const initial = fromKey(selected ?? today)
@@ -49,21 +49,21 @@ export default function Calendar({ selected, onPick }: Props) {
   return (
     <div className="calendar">
       <div className="cal-header">
-        <button className="cal-title" onClick={goToday} title="Jump to today">
+        <button className="cal-title" onClick={goToday} title={t.jumpToday}>
           {formatMonth(view.year, view.month)}
         </button>
         <div className="cal-arrows">
-          <button className="icon-btn" onClick={() => shiftMonth(-1)} aria-label="Previous month">
+          <button className="icon-btn" onClick={() => shiftMonth(-1)} aria-label={t.prevMonth}>
             <ChevronLeft />
           </button>
-          <button className="icon-btn" onClick={() => shiftMonth(1)} aria-label="Next month">
+          <button className="icon-btn" onClick={() => shiftMonth(1)} aria-label={t.nextMonth}>
             <ChevronRight />
           </button>
         </div>
       </div>
 
       <div className="cal-grid">
-        {WEEKDAYS.map((w) => (
+        {t.weekdays.map((w) => (
           <div key={w} className="cal-weekday">{w}</div>
         ))}
         {days.map((d) => {
@@ -83,7 +83,7 @@ export default function Calendar({ selected, onPick }: Props) {
               key={key}
               className={classes}
               onClick={() => navigate(`/day/${key}`)}
-              aria-label={`${d.toDateString()}${s ? `, ${s.open} open, ${s.done} done` : ''}`}
+              aria-label={`${d.toLocaleDateString(locale(), { dateStyle: 'full' })}${s ? t.dayStatus(s.open, s.done) : ''}`}
               aria-pressed={key === selected}
             >
               <span>{d.getDate()}</span>

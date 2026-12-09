@@ -1,38 +1,35 @@
 import { Lock } from '../components/Icons'
 import { useAccount } from '../context/useAccount'
 import { signOut } from '../supabase'
+import { useT } from '../i18n'
 
 export default function AboutPage() {
   const { username, isAdmin } = useAccount()
+  const t = useT()
 
   return (
     <section className="page">
       <header className="day-header">
         <div>
-          <div className="eyebrow">About</div>
+          <div className="eyebrow">{t.about.eyebrow}</div>
           <h1>Todo</h1>
         </div>
       </header>
       <div className="card prose">
-        <p>Plan your tasks day by day. Pick a day in the calendar to see and add its tasks.</p>
+        <p>{t.about.intro}</p>
         <p>
-          Didn't finish something? Use <strong>Next day</strong> on a task, or push all open tasks
-          at once from the bottom of a day. Unfinished tasks from earlier days show up as overdue
-          on today.
+          {t.about.moving[0]} <strong>{t.todo.nextDay}</strong> {t.about.moving[1]}
         </p>
-        <p>
-          Built with React, TypeScript, Vite and React Router. Your tasks are saved to your account,
-          so they're the same on every device you sign in on.
-        </p>
+        <p>{t.about.built}</p>
       </div>
       <div className="card lock-card">
         <div>
-          <p className="lock-title">Signed in</p>
-          <p className="hint">{username}{isAdmin && ' · Admin'}</p>
+          <p className="lock-title">{t.about.signedIn}</p>
+          <p className="hint">{username}{isAdmin && ` · ${t.about.admin}`}</p>
         </div>
         <button className="btn btn-soft" onClick={signOut}>
           <Lock />
-          Sign out
+          {t.about.signOut}
         </button>
       </div>
     </section>

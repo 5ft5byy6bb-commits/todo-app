@@ -4,17 +4,13 @@ import TodoItem from '../components/TodoItem'
 import { useTodos } from '../context/useTodos'
 import { formatShort, relativeLabel, todayKey, type DateKey } from '../dates'
 import type { Todo, TodoFilter } from '../types'
-
-const config: Record<TodoFilter, { title: string; subtitle: string; empty: string }> = {
-  all: { title: 'All tasks', subtitle: 'Everything, grouped by day', empty: 'Nothing here yet. Add your first task above.' },
-  active: { title: 'Open', subtitle: 'Everything still to do', empty: 'No open tasks. Nice work.' },
-  completed: { title: 'Completed', subtitle: 'Most recent days first', empty: 'No completed tasks yet.' },
-}
+import { useT } from '../i18n'
 
 export default function TodoListPage({ filter }: { filter: TodoFilter }) {
   const { todos, clearCompleted } = useTodos()
   const today = todayKey()
-  const { title, subtitle, empty } = config[filter]
+  const text = useT().lists
+  const { title, subtitle, empty } = text[filter]
 
   const visible = todos.filter((t) =>
     filter === 'all' ? true : filter === 'active' ? !t.completed : t.completed,
@@ -34,12 +30,12 @@ export default function TodoListPage({ filter }: { filter: TodoFilter }) {
         </div>
         {filter === 'completed' && visible.length > 0 && (
           <button className="btn btn-soft" onClick={clearCompleted}>
-            Clear completed
+            {text.clearCompleted}
           </button>
         )}
       </header>
 
-      {filter !== 'completed' && <AddTodoForm date={today} placeholder="Add a task for today…" />}
+      {filter !== 'completed' && <AddTodoForm date={today} placeholder={text.addToday} />}
 
       {dates.length === 0 ? (
         <div className="empty">

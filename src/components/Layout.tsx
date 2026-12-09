@@ -8,9 +8,12 @@ import Calendar from './Calendar'
 import StreakCelebration from './StreakCelebration'
 import { CalendarIcon, CheckCircle, Circle, Flame, Info, ListIcon, LogOut, Sun, Trophy } from './Icons'
 import { signOut } from '../supabase'
+import { locale, useT } from '../i18n'
+import LanguageSwitch from './LanguageSwitch'
 
 export default function Layout() {
   const { todos } = useTodos()
+  const t = useT().nav
   const today = todayKey()
   const match = useMatch('/day/:date')
   const selected = isValidKey(match?.params.date) ? match.params.date : null
@@ -37,18 +40,18 @@ export default function Layout() {
   const streak = currentStreak(todos)
 
   const links = [
-    { to: `/day/${today}`, label: 'Today', short: 'Today', count: todayOpen, icon: <Sun /> },
-    { to: '/all', label: 'All tasks', short: 'All', count: todos.length, icon: <ListIcon /> },
-    { to: '/active', label: 'Open', short: 'Open', count: open, icon: <Circle /> },
-    { to: '/completed', label: 'Completed', short: 'Done', count: todos.length - open, icon: <CheckCircle /> },
-    { to: '/achievements', label: 'Achievements', short: 'Achievements', count: 0, icon: <Trophy /> },
+    { to: `/day/${today}`, label: t.today, short: t.today, count: todayOpen, icon: <Sun /> },
+    { to: '/all', label: t.allTasks, short: t.all, count: todos.length, icon: <ListIcon /> },
+    { to: '/active', label: t.open, short: t.open, count: open, icon: <Circle /> },
+    { to: '/completed', label: t.completed, short: t.done, count: todos.length - open, icon: <CheckCircle /> },
+    { to: '/achievements', label: t.achievements, short: t.achievements, count: 0, icon: <Trophy /> },
   ]
 
   const streakBadge = (
     <NavLink
       to="/achievements"
       className={`streak-badge ${streak ? '' : 'is-zero'}`}
-      title={`Current streak: ${streak} perfect ${streak === 1 ? 'day' : 'days'} in a row`}
+      title={t.streak(streak)}
     >
       <Flame />
       <span>{streak}</span>
@@ -56,7 +59,7 @@ export default function Layout() {
   )
 
   const calendarKey = selected?.slice(0, 7) ?? 'default'
-  const shownDate = fromKey(selected ?? today).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  const shownDate = fromKey(selected ?? today).toLocaleDateString(locale(), { month: 'short', day: 'numeric' })
 
   return (
     <div className="shell">
@@ -70,7 +73,7 @@ export default function Layout() {
         {/* Remount when the selected month changes so the grid follows the selection. */}
         <Calendar key={calendarKey} selected={selected} />
 
-        <nav className="nav" aria-label="Main">
+        <nav className="nav" aria-label={t.main}>
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} className="nav-link">
               {l.icon}
@@ -80,21 +83,22 @@ export default function Layout() {
           ))}
         </nav>
 
-        <nav className="nav nav-bottom" aria-label="Secondary">
+        <nav className="nav nav-bottom" aria-label={t.secondary}>
           <NavLink to="/about" className="nav-link">
             <Info />
-            <span className="nav-label">About</span>
+            <span className="nav-label">{t.about}</span>
           </NavLink>
+          <LanguageSwitch variant="nav" />
           <button type="button" className="nav-link nav-button" onClick={signOut}>
             <LogOut />
-            <span className="nav-label">Log out</span>
+            <span className="nav-label">{t.logOut}</span>
           </button>
         </nav>
       </aside>
 
       {/* ---------- Mobile top bar ---------- */}
       <header className="mobile-bar">
-        <NavLink to="/about" className="brand" aria-label="About">
+        <NavLink to="/about" className="brand" aria-label={t.about}>
           <span className="wordmark">Todo<span className="wordmark-dot">.</span></span>
         </NavLink>
         {streakBadge}
@@ -102,12 +106,13 @@ export default function Layout() {
           className={`cal-toggle ${calendarOpen ? 'is-open' : ''}`}
           onClick={() => setCalendarOpen((o) => !o)}
           aria-expanded={calendarOpen}
-          aria-label="Open calendar"
+          aria-label={t.openCalendar}
         >
           <CalendarIcon />
           {shownDate}
         </button>
-        <button type="button" className="icon-round" onClick={signOut} aria-label="Log out" title="Log out">
+        <LanguageSwitch variant="round" />
+        <button type="button" className="icon-round" onClick={signOut} aria-label={t.logOut} title={t.logOut}>
           <LogOut size={18} />
         </button>
       </header>
@@ -129,7 +134,7 @@ export default function Layout() {
       <StreakCelebration />
 
       {/* ---------- Mobile bottom tab bar ---------- */}
-      <nav className="tabbar" aria-label="Main">
+      <nav className="tabbar" aria-label={t.main}>
         {links.map((l) => (
           <NavLink key={l.to} to={l.to} className="tab" onClick={() => setCalendarOpen(false)}>
             <span className="tab-icon">

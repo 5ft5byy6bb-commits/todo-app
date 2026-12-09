@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useT } from '../i18n'
 
 // Violet ink, silver and a little blue: the app's own colours, never a rainbow.
 const COLORS = ['#8b7bff', '#b9b1ff', '#e4e3ec', '#9c9aaa', '#4fa8ff']
@@ -43,6 +44,7 @@ export default function Celebration({
   confettiCount = 70,
   onClose,
 }: Props) {
+  const t = useT()
   // A milestone's own colours plus silver, or the app's violet and silver.
   const [confetti] = useState(() => makeConfetti(confettiCount, colors ? [...colors, '#e4e3ec', '#9c9aaa'] : COLORS))
   const themeStyle = colors ? ({ '--c1': colors[0], '--c2': colors[1] } as React.CSSProperties) : undefined
@@ -98,7 +100,7 @@ export default function Celebration({
         {label && <div className="splash-label">{label}</div>}
         <h2 className="splash-title">{title}</h2>
         <p className="splash-sub">{children}</p>
-        <span className="splash-hint">Click anywhere to close</span>
+        <span className="splash-hint">{t.celebration.closeHint}</span>
       </div>
     </div>
   )

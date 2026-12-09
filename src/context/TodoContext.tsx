@@ -10,6 +10,7 @@ import {
 import { toKey, todayKey } from '../dates'
 import type { Todo } from '../types'
 import { supabase } from '../supabase'
+import { useT } from '../i18n'
 import { TodoContext, type AchievementToast, type TodoContextValue } from './useTodos'
 
 // Where the app kept everything before accounts existed. Read once to import into the first account.
@@ -100,6 +101,7 @@ async function loadFromServer(): Promise<{ todos: Todo[]; achievements: Achievem
 }
 
 export function TodoProvider({ children }: { children: ReactNode }) {
+  const text = useT()
   const [loaded, setLoaded] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [todos, setTodos] = useState<Todo[]>([])
@@ -245,9 +247,9 @@ export function TodoProvider({ children }: { children: ReactNode }) {
     return (
       <div className="loading-screen">
         {loadError ? (
-          <button className="btn btn-soft" onClick={reload}>Couldn't load your tasks. Try again</button>
+          <button className="btn btn-soft" onClick={reload}>{text.loadError}</button>
         ) : (
-          'Loading your tasks…'
+          text.loading
         )}
       </div>
     )

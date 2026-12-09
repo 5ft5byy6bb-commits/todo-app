@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { locale, useT } from '../i18n'
 
 type Phase = 'idle' | 'opening' | 'done'
 
-const today = () => new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+const today = () => new Date().toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' })
 
 /** How long the dive into the letter takes, in ms. */
 const DURATION = 1500
@@ -20,6 +21,7 @@ const easeIn = (t: number) => t * t * t
  * Clicking it dives into the "o" of the word, whose hole opens onto the app underneath.
  */
 export default function Intro({ children }: { children: ReactNode }) {
+  const t = useT()
   const [phase, setPhase] = useState<Phase>('idle')
   const [target, setTarget] = useState({ x: 0, y: 0, r: 0 })
   const overlayRef = useRef<HTMLDivElement>(null)
@@ -97,7 +99,7 @@ export default function Intro({ children }: { children: ReactNode }) {
           <div className="intro-glow" aria-hidden="true" />
           <div className="intro-center">
             <p className="intro-date">{today()}</p>
-            <button className="intro-logo" onClick={open} aria-label="Open Todo">
+            <button className="intro-logo" onClick={open} aria-label={t.intro.open}>
               <span className="wordmark intro-wordmark">
                 T<span ref={letterRef}>o</span>do
                 <span className="intro-dot" />
@@ -106,8 +108,8 @@ export default function Intro({ children }: { children: ReactNode }) {
             </button>
             <p className="intro-hint">
               <span className="intro-hint-line" />
-              <span className="hint-desktop">Click the logo to begin</span>
-              <span className="hint-touch">Tap the logo to begin</span>
+              <span className="hint-desktop">{t.intro.clickHint}</span>
+              <span className="hint-touch">{t.intro.tapHint}</span>
               <span className="intro-hint-line" />
             </p>
           </div>

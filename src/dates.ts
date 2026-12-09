@@ -1,7 +1,7 @@
 /** A local calendar day in the form YYYY-MM-DD. */
 export type DateKey = string
 
-const LOCALE = 'en-US'
+import { getT, locale } from './i18n'
 
 export function toKey(d: Date): DateKey {
   const y = d.getFullYear()
@@ -30,20 +30,21 @@ export function isValidKey(key: string | undefined): key is DateKey {
 /** "Today", "Tomorrow", "Yesterday" or null. */
 export function relativeLabel(key: DateKey): string | null {
   const today = todayKey()
-  if (key === today) return 'Today'
-  if (key === addDays(today, 1)) return 'Tomorrow'
-  if (key === addDays(today, -1)) return 'Yesterday'
+  const t = getT().relative
+  if (key === today) return t.today
+  if (key === addDays(today, 1)) return t.tomorrow
+  if (key === addDays(today, -1)) return t.yesterday
   return null
 }
 
 export function formatLong(key: DateKey): string {
-  return fromKey(key).toLocaleDateString(LOCALE, { weekday: 'long', month: 'long', day: 'numeric' })
+  return fromKey(key).toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' })
 }
 
 export function formatShort(key: DateKey): string {
   const d = fromKey(key)
   const sameYear = d.getFullYear() === new Date().getFullYear()
-  return d.toLocaleDateString(LOCALE, {
+  return d.toLocaleDateString(locale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -52,5 +53,5 @@ export function formatShort(key: DateKey): string {
 }
 
 export function formatMonth(year: number, month: number): string {
-  return new Date(year, month, 1).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' })
+  return new Date(year, month, 1).toLocaleDateString(locale(), { month: 'long', year: 'numeric' })
 }

@@ -6,11 +6,13 @@ import WeekStrip from '../components/WeekStrip'
 import { Alert, ArrowRight, ChevronLeft, ChevronRight } from '../components/Icons'
 import { useTodos } from '../context/useTodos'
 import { useSwipeDays, type SwipeDirection } from '../components/useSwipeDays'
+import { useT } from '../i18n'
 import { addDays, formatLong, formatShort, isValidKey, relativeLabel, todayKey } from '../dates'
 
 export default function DayPage() {
   const { date } = useParams()
   const { todos, moveTodos } = useTodos()
+  const t = useT().day
   const today = todayKey()
   const swipe = (useLocation().state as { swipe?: SwipeDirection } | null)?.swipe
   useSwipeDays(isValidKey(date) ? date : today)
@@ -38,7 +40,7 @@ export default function DayPage() {
 
       <header className="day-header">
         <div>
-          <div className="eyebrow">{relative ?? (isPast ? 'Past day' : 'Upcoming')}</div>
+          <div className="eyebrow">{relative ?? (isPast ? t.pastDay : t.upcoming)}</div>
           <h1>
             {rest.length ? (
               <>
@@ -50,13 +52,13 @@ export default function DayPage() {
           </h1>
         </div>
         <div className="day-nav">
-          <Link className="icon-btn boxed" to={`/day/${addDays(date, -1)}`} aria-label="Previous day">
+          <Link className="icon-btn boxed" to={`/day/${addDays(date, -1)}`} aria-label={t.prevDay}>
             <ChevronLeft />
           </Link>
           <Link className={`btn btn-soft ${isToday ? 'is-disabled' : ''}`} to={`/day/${today}`}>
-            Today
+            {t.today}
           </Link>
-          <Link className="icon-btn boxed" to={`/day/${next}`} aria-label="Next day">
+          <Link className="icon-btn boxed" to={`/day/${next}`} aria-label={t.nextDay}>
             <ChevronRight />
           </Link>
         </div>
@@ -66,13 +68,13 @@ export default function DayPage() {
 
       <AddTodoForm
         date={date}
-        placeholder={isToday ? 'What needs to get done today?' : `Add a task for ${formatShort(date)}…`}
+        placeholder={isToday ? t.addToday : t.addFor(formatShort(date))}
       />
 
       {dayTodos.length === 0 ? (
         <div className="empty">
-          <p className="empty-title">No tasks for this day</p>
-          <p>Add one above, or pick another day in the calendar.</p>
+          <p className="empty-title">{t.emptyTitle}</p>
+          <p>{t.emptyHint}</p>
         </div>
       ) : (
         <ul className="todo-list">
@@ -87,8 +89,7 @@ export default function DayPage() {
           className="btn btn-outline push-all"
           onClick={() => moveTodos(open.map((t) => t.id), next)}
         >
-          Push {open.length} open {open.length === 1 ? 'task' : 'tasks'} to{' '}
-          {relativeLabel(next)?.toLowerCase() ?? formatShort(next)}
+          {t.pushAll(open.length, relativeLabel(next)?.toLowerCase() ?? formatShort(next))}
           <ArrowRight size={15} />
         </button>
       )}
@@ -97,10 +98,10 @@ export default function DayPage() {
         <div className="overdue">
           <div className="section-header">
             <h2 className="section-title warn">
-              <Alert /> Overdue <span className="badge">{overdue.length}</span>
+              <Alert /> {t.overdue} <span className="badge">{overdue.length}</span>
             </h2>
             <button className="btn btn-soft" onClick={() => moveTodos(overdue.map((t) => t.id), today)}>
-              Move all to today
+              {t.moveAllToday}
             </button>
           </div>
           <ul className="todo-list">

@@ -4,18 +4,16 @@ import {
   STREAK_ACHIEVEMENTS, currentStreak, type Achievement, type AchievementGroup } from '../achievements'
 import { useTodos } from '../context/useTodos'
 import { useAccount } from '../context/useAccount'
+import { locale, useT } from '../i18n'
 
-const GROUPS: { id: AchievementGroup; title: string; subtitle: string }[] = [
-  { id: 'basics', title: 'Getting started', subtitle: 'Your first steps' },
-  { id: 'milestones', title: 'Milestones', subtitle: 'Tasks completed in total' },
-  { id: 'streaks', title: 'Streaks', subtitle: 'Finish every task of a day, several days in a row' },
-]
-
-const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
+const GROUPS: AchievementGroup[] = ['basics', 'milestones', 'streaks']
 
 export default function AchievementsPage() {
   const { todos, achievements, unlockAchievement, resetAchievements } = useTodos()
   const { unlocked, completedCount, bestStreak } = achievements
+  const tr = useT()
+  const t = tr.achievementsPage
+  const days = t.days
   // Test mode is for admins only; regular users have to earn their achievements.
   const { isAdmin } = useAccount()
   const testMode = ACHIEVEMENT_TEST_MODE && isAdmin
@@ -35,18 +33,18 @@ export default function AchievementsPage() {
     <section className="page">
       <header className="day-header">
         <div>
-          <div className="eyebrow">Your progress</div>
-          <h1>Achievements</h1>
+          <div className="eyebrow">{t.eyebrow}</div>
+          <h1>{t.title}</h1>
         </div>
       </header>
 
       {testMode && (
         <div className="test-banner">
           <span>
-            <strong>Test mode (admin only):</strong> click a greyed-out achievement to unlock it.
+            <strong>{t.testMode}</strong> {t.testText}
           </span>
           <button className="btn btn-soft" onClick={resetAchievements} disabled={unlockedCount === 0}>
-            Reset all
+            {t.resetAll}
           </button>
         </div>
       )}
@@ -54,28 +52,28 @@ export default function AchievementsPage() {
       <div className="stat-grid">
         <div className="stat-card">
           <span className="stat-value">{days(streak)}</span>
-          <span className="stat-label">Current streak</span>
+          <span className="stat-label">{t.currentStreak}</span>
         </div>
         <div className="stat-card">
           <span className="stat-value">{days(best)}</span>
-          <span className="stat-label">Best streak</span>
+          <span className="stat-label">{t.bestStreak}</span>
         </div>
         <div className="stat-card">
-          <span className="stat-value">{completedCount.toLocaleString('en-US')}</span>
-          <span className="stat-label">Tasks completed</span>
+          <span className="stat-value">{completedCount.toLocaleString(locale())}</span>
+          <span className="stat-label">{t.tasksCompleted}</span>
         </div>
         <div className="stat-card">
           <span className="stat-value">
             {unlockedCount}/{ACHIEVEMENTS.length}
           </span>
-          <span className="stat-label">Unlocked</span>
+          <span className="stat-label">{t.unlocked}</span>
         </div>
       </div>
 
       {nextStreak && (
         <div className="progress-card">
           <div className="progress-text">
-            Next streak: <strong>{nextStreak.title}</strong>
+            {t.nextStreak} <strong>{tr.achievement(nextStreak).title}</strong>
             <span className="progress-pct">
               {streak}/{nextStreak.target}
             </span>
@@ -84,23 +82,23 @@ export default function AchievementsPage() {
             <div className="progress-fill" style={{ transform: `scaleX(${streak / nextStreak.target!})` }} />
           </div>
           <p className="hint">
-            {days(nextStreak.target! - streak)} to go. Finish all of today's tasks to{' '}
-            {streak ? 'keep the streak going' : 'start a streak'}.
+            {t.toGo(days(nextStreak.target! - streak), streak > 0)}
           </p>
         </div>
       )}
 
       {GROUPS.map((g) => (
-        <div key={g.id} className="achievement-group">
+        <div key={g} className="achievement-group">
           <div className="group-head">
-            <h2>{g.title}</h2>
-            <span className="hint">{g.subtitle}</span>
+            <h2>{t.groups[g][0]}</h2>
+            <span className="hint">{t.groups[g][1]}</span>
           </div>
           <div className="achievement-grid">
-            {ACHIEVEMENTS.filter((a) => a.group === g.id).map((a) => {
+            {ACHIEVEMENTS.filter((a) => a.group === g).map((a) => {
               const at = unlocked[a.id]
               const value = progressOf(a)
               const clickable = testMode && !at
+              const text = tr.achievement(a)
               return (
                 <div
                   key={a.id}
@@ -108,7 +106,7 @@ export default function AchievementsPage() {
                   {...(clickable && {
                     role: 'button',
                     tabIndex: 0,
-                    title: 'Test mode: click to unlock',
+                    title: t.testClick,
                     onClick: () => unlockAchievement(a.id),
                     onKeyDown: (e: React.KeyboardEvent) => {
                       if (e.key === 'Enter' || e.key === ' ') {
@@ -120,11 +118,11 @@ export default function AchievementsPage() {
                 >
                   <span className="achievement-icon" aria-hidden="true">{a.icon}</span>
                   <div className="achievement-body">
-                    <span className="achievement-title">{a.title}</span>
-                    <span className="achievement-desc">{a.description}</span>
+                    <span className="achievement-title">{text.title}</span>
+                    <span className="achievement-desc">{text.description}</span>
                     {at ? (
                       <span className="achievement-meta">
-                        Unlocked {new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                        {t.unlockedOn(new Date(at).toLocaleDateString(locale(), { month: 'short', day: 'numeric', year: 'numeric' }))}
                       </span>
                     ) : a.target ? (
                       <span className="achievement-meta">
@@ -134,7 +132,7 @@ export default function AchievementsPage() {
                         {Math.min(value, a.target)}/{a.target}
                       </span>
                     ) : (
-                      <span className="achievement-meta">Locked</span>
+                      <span className="achievement-meta">{t.locked}</span>
                     )}
                   </div>
                 </div>

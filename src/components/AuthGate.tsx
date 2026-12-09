@@ -3,6 +3,8 @@ import type { Session, User } from '@supabase/supabase-js'
 import { AccountContext, type Account } from '../context/useAccount'
 import { setRememberMe, supabase, wantsRememberMe } from '../supabase'
 import { Eye, EyeOff } from './Icons'
+import { getT, useT } from '../i18n'
+import LanguageSwitch from './LanguageSwitch'
 
 type Mode = 'signin' | 'signup'
 
@@ -55,6 +57,7 @@ function clearInviteFromUrl() {
 }
 
 function AuthForm() {
+  const t = useT().auth
   const [invite] = useState(inviteFromUrl)
   const [mode, setMode] = useState<Mode>(invite ? 'signup' : 'signin')
   const [username, setUsername] = useState('')
@@ -82,20 +85,20 @@ function AuthForm() {
         return
       }
       if (!data?.ok) {
-        fail('Something went wrong. Try again.')
+        fail(getT().auth.genericError)
         setBusy(false)
         return
       }
     }
     setRememberMe(remember)
     const { error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(username), password })
-    if (error) fail(error.message === 'Invalid login credentials' ? 'Wrong username or password.' : error.message)
+    if (error) fail(error.message === 'Invalid login credentials' ? getT().auth.wrongCredentials : error.message)
     else clearInviteFromUrl()
     setBusy(false)
   }
 
   function fail(message: string) {
-    setError(/fetch/i.test(message) ? "Couldn't reach the server. Check your connection." : message)
+    setError(/fetch/i.test(message) ? getT().auth.offline : message)
     setAttempt((n) => n + 1) // restarts the shake animation
   }
 
@@ -106,15 +109,15 @@ function AuthForm() {
       <form key={attempt} className={`gate-card ${error ? 'has-error' : ''}`} onSubmit={handleSubmit}>
         <h1 className="gate-title wordmark">Todo<span className="wordmark-dot">.</span></h1>
         <p className="gate-sub">
-          {signup ? "You've been invited! Pick a username and password." : 'Sign in to see your tasks.'}
+          {signup ? t.signUpSub : t.signInSub}
         </p>
         <input
           className="gate-input auth-input"
           type="text"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          placeholder="Username"
-          aria-label="Username"
+          placeholder={t.username}
+          aria-label={t.username}
           autoComplete="username"
           autoCapitalize="none"
           autoCorrect="off"
@@ -128,8 +131,8 @@ function AuthForm() {
             type={showPassword ? 'text' : 'password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder={signup ? 'Password (at least 8 characters)' : 'Password'}
-            aria-label="Password"
+            placeholder={signup ? t.newPassword : t.password}
+            aria-label={t.password}
             autoComplete={signup ? 'new-password' : 'current-password'}
             autoCapitalize="none"
             autoCorrect="off"
@@ -139,7 +142,7 @@ function AuthForm() {
             type="button"
             className="password-toggle"
             onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-label={showPassword ? t.hidePassword : t.showPassword}
             aria-pressed={showPassword}
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -147,11 +150,11 @@ function AuthForm() {
         </div>
         <label className="remember-me">
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-          <span>Remember me</span>
+          <span>{t.rememberMe}</span>
         </label>
         <p className="gate-error" role="alert">{error || ' '}</p>
         <button className="btn btn-primary gate-btn" type="submit" disabled={!username || !password || busy}>
-          {signup ? 'Create account' : 'Sign in'}
+          {signup ? t.createAccount : t.signIn}
         </button>
         {invite && (
           <button
@@ -162,9 +165,10 @@ function AuthForm() {
               setError('')
             }}
           >
-            {signup ? 'Already have an account? Sign in' : 'New here? Create an account'}
+            {signup ? t.haveAccount : t.newHere}
           </button>
         )}
+        <LanguageSwitch variant="text" />
       </form>
     </div>
   )

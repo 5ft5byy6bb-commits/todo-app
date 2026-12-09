@@ -4,25 +4,13 @@ import { useTodos } from '../context/useTodos'
 import type { Achievement } from '../achievements'
 import Celebration from './Celebration'
 import Medallion from './Medallion'
-
-const AFFIRMATIONS = [
-  'Good job',
-  'Keep it up',
-  'Nice work',
-  "You're on a roll",
-  'One step closer',
-  'Well done',
-  'Crushing it',
-  'Great progress',
-  'Look at you go',
-  'Momentum',
-]
+import { getT, useT } from '../i18n'
 
 // The seal shown when a whole day is done.
 const DAY_SEAL: Achievement = { id: 'day-done', group: 'basics', icon: '✅', glyph: 'check', title: 'All done', description: '' }
 
 function pickAffirmation(previous?: string) {
-  const options = AFFIRMATIONS.filter((a) => a !== previous)
+  const options = getT().progress.affirmations.filter((a) => a !== previous)
   return options[Math.floor(Math.random() * options.length)]
 }
 
@@ -34,6 +22,7 @@ interface Props {
 
 export default function ProgressCard({ date, done, total }: Props) {
   const { streakSplash } = useTodos()
+  const t = useT().progress
   const progress = total ? Math.round((done / total) * 100) : 0
   const allDone = total > 0 && done === total
 
@@ -61,13 +50,13 @@ export default function ProgressCard({ date, done, total }: Props) {
     <>
       <div className={`progress-card ${allDone ? 'is-complete' : ''}`}>
         <div className="progress-text">
-          <strong>{done}</strong> of {total} done
+          <strong>{done}</strong> {t.of} {total} {t.done}
           {affirmation && (
             <span key={affirmation.id} className="affirmation" role="status">
               {affirmation.text}
             </span>
           )}
-          <span className="progress-pct">{allDone ? 'All done' : `${progress}%`}</span>
+          <span className="progress-pct">{allDone ? t.allDone : `${progress}%`}</span>
         </div>
         <div className="progress-track">
           <div className="progress-fill" style={{ transform: `scaleX(${progress / 100})` }} />
@@ -77,10 +66,10 @@ export default function ProgressCard({ date, done, total }: Props) {
       {celebrate && (
         <Celebration
           icon={<Medallion achievement={DAY_SEAL} unlocked size={96} />}
-          title="Great job, you did everything you planned"
+          title={t.celebrateTitle}
           onClose={() => setCelebrate(false)}
         >
-          Every task for this day is done. Enjoy the rest of it.
+          {t.celebrateText}
         </Celebration>
       )}
     </>

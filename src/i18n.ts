@@ -1,0 +1,431 @@
+import { useSyncExternalStore } from 'react'
+import type { Achievement } from './achievements'
+
+export type Lang = 'en' | 'de'
+
+const STORAGE_KEY = 'todo-lang'
+const LOCALES: Record<Lang, string> = { en: 'en-US', de: 'de-DE' }
+
+// Outside a browser (tests) there is no saved choice: English.
+const inBrowser = typeof window !== 'undefined'
+let lang: Lang = inBrowser && localStorage.getItem(STORAGE_KEY) === 'de' ? 'de' : 'en'
+if (inBrowser) document.documentElement.lang = lang
+const listeners = new Set<() => void>()
+
+export const getLang = () => lang
+/** The locale used for dates and numbers in the current language. */
+export const locale = () => LOCALES[lang]
+
+export function setLang(next: Lang) {
+  if (next === lang) return
+  lang = next
+  localStorage.setItem(STORAGE_KEY, next)
+  document.documentElement.lang = next
+  listeners.forEach((l) => l())
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+/** The current language; components that call this redraw when it changes. */
+export const useLang = () => useSyncExternalStore(subscribe, getLang)
+
+/** The texts in the current language. Calling it in a component makes the component follow language switches. */
+export const useT = () => MESSAGES[useLang()]
+
+/** The texts in the current language, for code outside components. */
+export const getT = () => MESSAGES[lang]
+
+const num = (n: number) => n.toLocaleString(locale())
+
+const en = {
+  lang: { switchTo: 'Deutsch', short: 'DE', label: 'Switch to German', other: 'de' as Lang },
+
+  auth: {
+    signInSub: 'Sign in to see your tasks.',
+    signUpSub: "You've been invited! Pick a username and password.",
+    username: 'Username',
+    password: 'Password',
+    newPassword: 'Password (at least 8 characters)',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
+    rememberMe: 'Remember me',
+    signIn: 'Sign in',
+    createAccount: 'Create account',
+    haveAccount: 'Already have an account? Sign in',
+    newHere: 'New here? Create an account',
+    wrongCredentials: 'Wrong username or password.',
+    offline: "Couldn't reach the server. Check your connection.",
+    genericError: 'Something went wrong. Try again.',
+  },
+
+  loading: 'Loading your tasks…',
+  loadError: "Couldn't load your tasks. Try again",
+
+  intro: {
+    open: 'Open Todo',
+    clickHint: 'Click the logo to begin',
+    tapHint: 'Tap the logo to begin',
+  },
+
+  nav: {
+    today: 'Today',
+    allTasks: 'All tasks',
+    all: 'All',
+    open: 'Open',
+    completed: 'Completed',
+    done: 'Done',
+    achievements: 'Achievements',
+    about: 'About',
+    logOut: 'Log out',
+    openCalendar: 'Open calendar',
+    main: 'Main',
+    secondary: 'Secondary',
+    streak: (n: number) => `Current streak: ${n} perfect ${n === 1 ? 'day' : 'days'} in a row`,
+  },
+
+  relative: { today: 'Today', tomorrow: 'Tomorrow', yesterday: 'Yesterday' },
+
+  calendar: {
+    weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+    jumpToday: 'Jump to today',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    dayStatus: (open: number, done: number) => `, ${open} open, ${done} done`,
+    prevWeek: 'Previous week',
+    nextWeek: 'Next week',
+  },
+
+  day: {
+    pastDay: 'Past day',
+    upcoming: 'Upcoming',
+    prevDay: 'Previous day',
+    nextDay: 'Next day',
+    today: 'Today',
+    addToday: 'What needs to get done today?',
+    addFor: (day: string) => `Add a task for ${day}…`,
+    emptyTitle: 'No tasks for this day',
+    emptyHint: 'Add one above, or pick another day in the calendar.',
+    pushAll: (n: number, when: string) => `Push ${n} open ${n === 1 ? 'task' : 'tasks'} to ${when}`,
+    overdue: 'Overdue',
+    moveAllToday: 'Move all to today',
+  },
+
+  addForm: { newTask: 'New task', add: 'Add' },
+
+  todo: {
+    toToday: 'To today',
+    nextDay: 'Next day',
+    moveToToday: 'Move to today',
+    pushNext: 'Push to the next day',
+    delete: 'Delete',
+    deleteItem: (title: string) => `Delete "${title}"`,
+  },
+
+  lists: {
+    all: { title: 'All tasks', subtitle: 'Everything, grouped by day', empty: 'Nothing here yet. Add your first task above.' },
+    active: { title: 'Open', subtitle: 'Everything still to do', empty: 'No open tasks. Nice work.' },
+    completed: { title: 'Completed', subtitle: 'Most recent days first', empty: 'No completed tasks yet.' },
+    clearCompleted: 'Clear completed',
+    addToday: 'Add a task for today…',
+  },
+
+  notFound: { title: 'Page not found', text: "That page doesn't exist.", back: 'Back to today' },
+
+  about: {
+    eyebrow: 'About',
+    intro: 'Plan your tasks day by day. Pick a day in the calendar to see and add its tasks.',
+    /** Text around the bold "Next day" label. */
+    moving: [
+      "Didn't finish something? Use",
+      'on a task, or push all open tasks at once from the bottom of a day. Unfinished tasks from earlier days show up as overdue on today.',
+    ],
+    built:
+      "Built with React, TypeScript, Vite and React Router. Your tasks are saved to your account, so they're the same on every device you sign in on.",
+    signedIn: 'Signed in',
+    admin: 'Admin',
+    signOut: 'Sign out',
+  },
+
+  progress: {
+    of: 'of',
+    done: 'done',
+    allDone: 'All done',
+    affirmations: [
+      'Good job',
+      'Keep it up',
+      'Nice work',
+      "You're on a roll",
+      'One step closer',
+      'Well done',
+      'Crushing it',
+      'Great progress',
+      'Look at you go',
+      'Momentum',
+    ],
+    celebrateTitle: 'Great job, you did everything you planned',
+    celebrateText: 'Every task for this day is done. Enjoy the rest of it.',
+  },
+
+  celebration: { closeHint: 'Click anywhere to close' },
+
+  toast: { unlocked: 'Achievement unlocked' },
+
+  streakLabel: (title: string) => `Streak milestone · ${title}`,
+  streakSplashes: {
+    1: ['Perfect day', 'You finished everything you planned. Every great streak starts with day one.'],
+    2: ['Two in a row', "Back-to-back perfect days. You're building a habit, don't stop now."],
+    3: ['Hat trick', "Three perfect days straight. That's not luck anymore, that's momentum."],
+    5: ['High five', "Five days of getting everything done. Up top, you've earned it."],
+    7: ['One full week', 'Seven days, zero unfinished tasks. A whole week of keeping your word to yourself.'],
+    14: ['Two strong weeks', 'Fourteen days in a row. This is what real consistency looks like.'],
+    30: ['One month streak', 'Thirty perfect days. This habit is officially part of who you are.'],
+    60: ['Two months of gold', "Sixty days without missing a beat. You're in a league of your own."],
+    90: ['Quarter-year champion', 'Ninety days in a row, a whole season of discipline. This is how champions are made.'],
+    180: ['Half a year, flawless', '180 perfect days. Rare, brilliant and unbreakable, just like a diamond.'],
+    365: [
+      'One year. Legendary',
+      'You finished every single thing you planned, every day, for an entire year. All hail the king of consistency.',
+    ],
+  } as Record<number, [string, string]>,
+
+  achievementsPage: {
+    eyebrow: 'Your progress',
+    title: 'Achievements',
+    testMode: 'Test mode (admin only):',
+    testText: 'click a greyed-out achievement to unlock it.',
+    testClick: 'Test mode: click to unlock',
+    resetAll: 'Reset all',
+    days: (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`,
+    currentStreak: 'Current streak',
+    bestStreak: 'Best streak',
+    tasksCompleted: 'Tasks completed',
+    unlocked: 'Unlocked',
+    nextStreak: 'Next streak:',
+    toGo: (days: string, hasStreak: boolean) =>
+      `${days} to go. Finish all of today's tasks to ${hasStreak ? 'keep the streak going' : 'start a streak'}.`,
+    unlockedOn: (date: string) => `Unlocked ${date}`,
+    locked: 'Locked',
+    groups: {
+      basics: ['Getting started', 'Your first steps'],
+      milestones: ['Milestones', 'Tasks completed in total'],
+      streaks: ['Streaks', 'Finish every task of a day, several days in a row'],
+    } as Record<Achievement['group'], [string, string]>,
+  },
+
+  /** Title and description of an achievement. */
+  achievement: (a: Achievement) => ({ title: a.title, description: a.description }),
+}
+
+export type Messages = typeof en
+
+const DE_ACHIEVEMENTS: Record<string, [string, string?]> = {
+  'first-task': ['Erster Eintrag', 'Füge deine erste Aufgabe hinzu'],
+  'first-done': ['Erster Erfolg', 'Erledige deine erste Aufgabe'],
+  'plan-ahead': ['Vorausplanen', 'Plane eine Aufgabe für morgen oder später'],
+  'done-10': ['Macher'],
+  'done-50': ['Produktiv'],
+  'done-100': ['Hundert'],
+  'done-500': ['Unaufhaltsam'],
+  'done-1000': ['Legende'],
+  'streak-1': ['Perfekter Tag', 'Erledige alle Aufgaben eines Tages'],
+  'streak-2': ['Zwei am Stück'],
+  'streak-3': ['Hattrick'],
+  'streak-5': ['High Five'],
+  'streak-7': ['Eine Woche', 'Eine ganze Woche perfekter Tage'],
+  'streak-14': ['Zwei Wochen'],
+  'streak-30': ['Ein Monat'],
+  'streak-60': ['Zwei Monate'],
+  'streak-90': ['Ein Vierteljahr'],
+  'streak-180': ['Ein halbes Jahr'],
+  'streak-365': ['Ein Jahr'],
+}
+
+const de: Messages = {
+  lang: { switchTo: 'English', short: 'EN', label: 'Auf Englisch umstellen', other: 'en' },
+
+  auth: {
+    signInSub: 'Melde dich an, um deine Aufgaben zu sehen.',
+    signUpSub: 'Du wurdest eingeladen! Wähle einen Benutzernamen und ein Passwort.',
+    username: 'Benutzername',
+    password: 'Passwort',
+    newPassword: 'Passwort (mindestens 8 Zeichen)',
+    showPassword: 'Passwort anzeigen',
+    hidePassword: 'Passwort verbergen',
+    rememberMe: 'Angemeldet bleiben',
+    signIn: 'Anmelden',
+    createAccount: 'Konto erstellen',
+    haveAccount: 'Schon ein Konto? Anmelden',
+    newHere: 'Neu hier? Konto erstellen',
+    wrongCredentials: 'Falscher Benutzername oder falsches Passwort.',
+    offline: 'Server nicht erreichbar. Prüfe deine Internetverbindung.',
+    genericError: 'Etwas ist schiefgelaufen. Versuch es noch einmal.',
+  },
+
+  loading: 'Deine Aufgaben werden geladen…',
+  loadError: 'Aufgaben konnten nicht geladen werden. Erneut versuchen',
+
+  intro: {
+    open: 'Todo öffnen',
+    clickHint: 'Klicke auf das Logo, um zu starten',
+    tapHint: 'Tippe auf das Logo, um zu starten',
+  },
+
+  nav: {
+    today: 'Heute',
+    allTasks: 'Alle Aufgaben',
+    all: 'Alle',
+    open: 'Offen',
+    completed: 'Erledigt',
+    done: 'Erledigt',
+    achievements: 'Erfolge',
+    about: 'Info',
+    logOut: 'Abmelden',
+    openCalendar: 'Kalender öffnen',
+    main: 'Hauptmenü',
+    secondary: 'Weiteres',
+    streak: (n) => `Aktuelle Serie: ${n} ${n === 1 ? 'perfekter Tag' : 'perfekte Tage'} in Folge`,
+  },
+
+  relative: { today: 'Heute', tomorrow: 'Morgen', yesterday: 'Gestern' },
+
+  calendar: {
+    weekdays: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+    jumpToday: 'Zu heute springen',
+    prevMonth: 'Vorheriger Monat',
+    nextMonth: 'Nächster Monat',
+    dayStatus: (open, done) => `, ${open} offen, ${done} erledigt`,
+    prevWeek: 'Vorherige Woche',
+    nextWeek: 'Nächste Woche',
+  },
+
+  day: {
+    pastDay: 'Vergangener Tag',
+    upcoming: 'Bevorstehend',
+    prevDay: 'Vorheriger Tag',
+    nextDay: 'Nächster Tag',
+    today: 'Heute',
+    addToday: 'Was steht heute an?',
+    addFor: (day) => `Aufgabe für ${day} hinzufügen…`,
+    emptyTitle: 'Keine Aufgaben für diesen Tag',
+    emptyHint: 'Füge oben eine hinzu oder wähle im Kalender einen anderen Tag.',
+    pushAll: (n, when) => `${n} offene ${n === 1 ? 'Aufgabe' : 'Aufgaben'} auf ${when} verschieben`,
+    overdue: 'Überfällig',
+    moveAllToday: 'Alle auf heute verschieben',
+  },
+
+  addForm: { newTask: 'Neue Aufgabe', add: 'Hinzufügen' },
+
+  todo: {
+    toToday: 'Auf heute',
+    nextDay: 'Nächster Tag',
+    moveToToday: 'Auf heute verschieben',
+    pushNext: 'Auf den nächsten Tag verschieben',
+    delete: 'Löschen',
+    deleteItem: (title) => `„${title}“ löschen`,
+  },
+
+  lists: {
+    all: { title: 'Alle Aufgaben', subtitle: 'Alles, nach Tagen sortiert', empty: 'Noch nichts da. Füge oben deine erste Aufgabe hinzu.' },
+    active: { title: 'Offen', subtitle: 'Alles, was noch zu tun ist', empty: 'Keine offenen Aufgaben. Gut gemacht.' },
+    completed: { title: 'Erledigt', subtitle: 'Neueste Tage zuerst', empty: 'Noch keine erledigten Aufgaben.' },
+    clearCompleted: 'Erledigte löschen',
+    addToday: 'Aufgabe für heute hinzufügen…',
+  },
+
+  notFound: { title: 'Seite nicht gefunden', text: 'Diese Seite gibt es nicht.', back: 'Zurück zu heute' },
+
+  about: {
+    eyebrow: 'Info',
+    intro: 'Plane deine Aufgaben Tag für Tag. Wähle einen Tag im Kalender, um seine Aufgaben zu sehen und neue hinzuzufügen.',
+    moving: [
+      'Etwas nicht geschafft? Nutze',
+      'bei einer Aufgabe oder verschiebe unten auf einem Tag alle offenen Aufgaben auf einmal. Unerledigte Aufgaben von früheren Tagen erscheinen heute als überfällig.',
+    ],
+    built:
+      'Gebaut mit React, TypeScript, Vite und React Router. Deine Aufgaben werden in deinem Konto gespeichert, deshalb sind sie auf jedem Gerät gleich, auf dem du dich anmeldest.',
+    signedIn: 'Angemeldet',
+    admin: 'Admin',
+    signOut: 'Abmelden',
+  },
+
+  progress: {
+    of: 'von',
+    done: 'erledigt',
+    allDone: 'Alles erledigt',
+    affirmations: [
+      'Gut gemacht',
+      'Weiter so',
+      'Starke Arbeit',
+      'Du bist in Fahrt',
+      'Einen Schritt näher',
+      'Klasse',
+      'Läuft bei dir',
+      'Toller Fortschritt',
+      'Sieh dich an',
+      'Voller Schwung',
+    ],
+    celebrateTitle: 'Super, du hast alles geschafft, was du geplant hattest',
+    celebrateText: 'Alle Aufgaben für diesen Tag sind erledigt. Genieß den restlichen Tag.',
+  },
+
+  celebration: { closeHint: 'Zum Schließen irgendwo klicken' },
+
+  toast: { unlocked: 'Erfolg freigeschaltet' },
+
+  streakLabel: (title) => `Serien-Meilenstein · ${title}`,
+  streakSplashes: {
+    1: ['Perfekter Tag', 'Du hast alles geschafft, was du geplant hattest. Jede große Serie beginnt mit Tag eins.'],
+    2: ['Zwei am Stück', 'Zwei perfekte Tage hintereinander. Du baust dir eine Gewohnheit auf, hör jetzt nicht auf.'],
+    3: ['Hattrick', 'Drei perfekte Tage in Folge. Das ist kein Glück mehr, das ist Schwung.'],
+    5: ['High Five', 'Fünf Tage, an denen du alles erledigt hast. Schlag ein, das hast du dir verdient.'],
+    7: ['Eine ganze Woche', 'Sieben Tage, null unerledigte Aufgaben. Eine ganze Woche, in der du dein Wort dir selbst gegenüber gehalten hast.'],
+    14: ['Zwei starke Wochen', 'Vierzehn Tage in Folge. So sieht echte Beständigkeit aus.'],
+    30: ['Ein Monat am Stück', 'Dreißig perfekte Tage. Diese Gewohnheit ist jetzt offiziell ein Teil von dir.'],
+    60: ['Zwei goldene Monate', 'Sechzig Tage ohne einen einzigen Aussetzer. Du spielst in deiner eigenen Liga.'],
+    90: ['Champion des Vierteljahres', 'Neunzig Tage in Folge, eine ganze Saison voller Disziplin. So werden Champions gemacht.'],
+    180: ['Ein halbes Jahr, makellos', '180 perfekte Tage. Selten, brillant und unzerbrechlich, genau wie ein Diamant.'],
+    365: [
+      'Ein Jahr. Legendär',
+      'Du hast ein ganzes Jahr lang jeden Tag alles erledigt, was du geplant hattest. Ein Hoch auf den König der Beständigkeit.',
+    ],
+  },
+
+  achievementsPage: {
+    eyebrow: 'Dein Fortschritt',
+    title: 'Erfolge',
+    testMode: 'Testmodus (nur Admins):',
+    testText: 'Klicke auf einen ausgegrauten Erfolg, um ihn freizuschalten.',
+    testClick: 'Testmodus: zum Freischalten klicken',
+    resetAll: 'Alle zurücksetzen',
+    days: (n) => `${n} ${n === 1 ? 'Tag' : 'Tage'}`,
+    currentStreak: 'Aktuelle Serie',
+    bestStreak: 'Beste Serie',
+    tasksCompleted: 'Erledigte Aufgaben',
+    unlocked: 'Freigeschaltet',
+    nextStreak: 'Nächste Serie:',
+    toGo: (days, hasStreak) =>
+      `Noch ${days}. Erledige alle heutigen Aufgaben, um ${hasStreak ? 'die Serie fortzusetzen' : 'eine Serie zu starten'}.`,
+    unlockedOn: (date) => `Freigeschaltet am ${date}`,
+    locked: 'Gesperrt',
+    groups: {
+      basics: ['Erste Schritte', 'Deine ersten Schritte'],
+      milestones: ['Meilensteine', 'Insgesamt erledigte Aufgaben'],
+      streaks: ['Serien', 'Erledige alle Aufgaben eines Tages, mehrere Tage in Folge'],
+    },
+  },
+
+  achievement: (a) => {
+    const [title, description] = DE_ACHIEVEMENTS[a.id] ?? [a.title, a.description]
+    if (description) return { title, description }
+    // Milestones and most streaks share one description pattern.
+    return {
+      title,
+      description: a.group === 'milestones' ? `Erledige ${num(a.target ?? 0)} Aufgaben` : `${a.target} perfekte Tage in Folge`,
+    }
+  },
+}
+
+const MESSAGES: Record<Lang, Messages> = { en, de }

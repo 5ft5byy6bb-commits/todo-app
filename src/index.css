@@ -1253,3 +1253,20 @@ button { font: inherit; color: inherit; }
 .page.swipe-prev { animation: swipe-prev 320ms var(--ease); }
 @keyframes swipe-next { from { opacity: 0; transform: translateX(36px); } }
 @keyframes swipe-prev { from { opacity: 0; transform: translateX(-36px); } }
+
+/* ---------- Language switch ---------- */
+.lang-round { font: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; }
+.lang-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 6px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.lang-text:hover { color: var(--accent); }
