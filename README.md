@@ -4,7 +4,7 @@ A day-by-day todo app: plan tasks on a calendar, push unfinished ones to the nex
 
 **Live:** https://5ft5byy6bb-commits.github.io/todo-app/ (sign in with your own account)
 
-Everyone signs up with their own email and password. Tasks and achievements are stored in Supabase (project `todo-app`, tables `todos` and `achievements`); row level security makes sure each user only sees their own rows. Tasks saved in a browser by the old version are imported into the first account that signs in there.
+Sign-up is invite only: open the invite link (`/todo-app/?invite=CODE`, codes live in the `invite_codes` table) and pick a username and password. The `register` edge function checks the code and creates the account; a database trigger blocks every other sign-up. Tasks and achievements are stored in Supabase (project `todo-app`, tables `todos` and `achievements`); row level security makes sure each user only sees their own rows. Tasks saved in a browser by the old version are imported into the first account that signs in there.
 
 ## Develop
 

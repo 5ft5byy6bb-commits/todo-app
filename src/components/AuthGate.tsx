@@ -20,36 +20,55 @@ export default function AuthGate({ children }: { children: (userId: string) => R
   return <div key={session.user.id} style={{ display: 'contents' }}>{children(session.user.id)}</div>
 }
 
+/** Accounts use a username; Supabase needs an email, so each username maps to a placeholder address. */
+const EMAIL_DOMAIN = 'users.todo-app.example.com'
+const usernameToEmail = (username: string) => `${username.trim().toLowerCase()}@${EMAIL_DOMAIN}`
+
+/** The invite code from a link like ...?invite=CODE, if the page was opened with one. */
+function inviteFromUrl() {
+  return new URLSearchParams(window.location.search).get('invite')
+}
+
+function clearInviteFromUrl() {
+  const url = new URL(window.location.href)
+  url.searchParams.delete('invite')
+  window.history.replaceState(null, '', url)
+}
+
 function AuthForm() {
-  const [mode, setMode] = useState<Mode>('signin')
-  const [email, setEmail] = useState('')
+  const [invite] = useState(inviteFromUrl)
+  const [mode, setMode] = useState<Mode>(invite ? 'signup' : 'signin')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const [info, setInfo] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!email || !password || busy) return
+    if (!username || !password || busy) return
     setBusy(true)
     setError('')
-    setInfo('')
-    if (mode === 'signin') {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) fail(error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message)
-    } else {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL },
+    if (mode === 'signup') {
+      const { data, error } = await supabase.functions.invoke('register', {
+        body: { invite, username, password },
       })
-      if (error) fail(error.message)
-      else if (!data.session) {
-        setInfo('Almost done! Check your inbox and click the link to confirm your account.')
-        setMode('signin')
+      if (error) {
+        // The function answers with { error } for things like a taken username.
+        const body = await (error as { context?: Response }).context?.json?.().catch(() => null)
+        fail(body?.error ?? error.message)
+        setBusy(false)
+        return
+      }
+      if (!data?.ok) {
+        fail('Something went wrong. Try again.')
+        setBusy(false)
+        return
       }
     }
+    const { error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(username), password })
+    if (error) fail(error.message === 'Invalid login credentials' ? 'Wrong username or password.' : error.message)
+    else clearInviteFromUrl()
     setBusy(false)
   }
 
@@ -64,15 +83,21 @@ function AuthForm() {
     <div className="gate">
       <form key={attempt} className={`gate-card ${error ? 'has-error' : ''}`} onSubmit={handleSubmit}>
         <h1 className="gate-title wordmark">Todo<span className="wordmark-dot">.</span></h1>
-        <p className="gate-sub">{signup ? 'Create your account to get your own list.' : 'Sign in to see your tasks.'}</p>
+        <p className="gate-sub">
+          {signup ? "You've been invited! Pick a username and password." : 'Sign in to see your tasks.'}
+        </p>
         <input
           className="gate-input auth-input"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
-          aria-label="Email"
-          autoComplete="email"
+          type="text"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          placeholder="Username"
+          aria-label="Username"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          maxLength={20}
           autoFocus
         />
         <input
@@ -80,25 +105,26 @@ function AuthForm() {
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder={signup ? 'Password (at least 6 characters)' : 'Password'}
+          placeholder={signup ? 'Password (at least 8 characters)' : 'Password'}
           aria-label="Password"
           autoComplete={signup ? 'new-password' : 'current-password'}
-          minLength={6}
         />
-        <p className={error ? 'gate-error' : 'gate-error auth-info'} role="alert">{error || info || ' '}</p>
-        <button className="btn btn-primary gate-btn" type="submit" disabled={!email || !password || busy}>
+        <p className="gate-error" role="alert">{error || ' '}</p>
+        <button className="btn btn-primary gate-btn" type="submit" disabled={!username || !password || busy}>
           {signup ? 'Create account' : 'Sign in'}
         </button>
-        <button
-          type="button"
-          className="auth-switch"
-          onClick={() => {
-            setMode(signup ? 'signin' : 'signup')
-            setError('')
-          }}
-        >
-          {signup ? 'Already have an account? Sign in' : 'New here? Create an account'}
-        </button>
+        {invite && (
+          <button
+            type="button"
+            className="auth-switch"
+            onClick={() => {
+              setMode(signup ? 'signin' : 'signup')
+              setError('')
+            }}
+          >
+            {signup ? 'Already have an account? Sign in' : 'New here? Create an account'}
+          </button>
+        )}
       </form>
     </div>
   )

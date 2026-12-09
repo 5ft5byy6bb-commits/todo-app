@@ -3,9 +3,9 @@ import { Lock } from '../components/Icons'
 import { supabase } from '../supabase'
 
 export default function AboutPage() {
-  const [email, setEmail] = useState('')
+  const [username, setEmail] = useState('')
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ''))
+    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.user_metadata.username ?? data.user?.email ?? ''))
   }, [])
 
   return (
@@ -31,7 +31,7 @@ export default function AboutPage() {
       <div className="card lock-card">
         <div>
           <p className="lock-title">Signed in</p>
-          <p className="hint">{email || ' '}</p>
+          <p className="hint">{username || ' '}</p>
         </div>
         <button className="btn btn-soft" onClick={() => supabase.auth.signOut()}>
           <Lock />
