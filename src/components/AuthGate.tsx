@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../supabase'
+import { Eye, EyeOff } from './Icons'
 
 type Mode = 'signin' | 'signup'
 
@@ -40,6 +41,7 @@ function AuthForm() {
   const [mode, setMode] = useState<Mode>(invite ? 'signup' : 'signin')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -100,15 +102,29 @@ function AuthForm() {
           maxLength={20}
           autoFocus
         />
-        <input
-          className="gate-input auth-input"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder={signup ? 'Password (at least 8 characters)' : 'Password'}
-          aria-label="Password"
-          autoComplete={signup ? 'new-password' : 'current-password'}
-        />
+        <div className="password-field">
+          <input
+            className="gate-input auth-input"
+            type={showPassword ? 'text' : 'password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={signup ? 'Password (at least 8 characters)' : 'Password'}
+            aria-label="Password"
+            autoComplete={signup ? 'new-password' : 'current-password'}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+          />
+          <button
+            type="button"
+            className="password-toggle"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-pressed={showPassword}
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
         <p className="gate-error" role="alert">{error || ' '}</p>
         <button className="btn btn-primary gate-btn" type="submit" disabled={!username || !password || busy}>
           {signup ? 'Create account' : 'Sign in'}

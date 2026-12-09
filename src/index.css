@@ -1186,7 +1186,24 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Sign in ---------- */
 .auth-input { letter-spacing: 0; }
-.auth-input + .auth-input { margin-top: 10px; }
+.password-field { position: relative; width: 100%; margin-top: 10px; }
+.password-field .auth-input { padding: 0 48px; }
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.password-toggle:hover, .password-toggle[aria-pressed='true'] { color: var(--accent); }
 .auth-switch {
   margin-top: 16px;
   padding: 6px;
