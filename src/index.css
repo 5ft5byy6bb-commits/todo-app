@@ -1247,3 +1247,9 @@ button { font: inherit; color: inherit; }
   transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
 .icon-round:hover { color: var(--text); border-color: var(--accent); }
+
+/* ---------- Swiping between days ---------- */
+.page.swipe-next { animation: swipe-next 320ms var(--ease); }
+.page.swipe-prev { animation: swipe-prev 320ms var(--ease); }
+@keyframes swipe-next { from { opacity: 0; transform: translateX(36px); } }
+@keyframes swipe-prev { from { opacity: 0; transform: translateX(-36px); } }

@@ -1,16 +1,19 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import AddTodoForm from '../components/AddTodoForm'
 import ProgressCard from '../components/ProgressCard'
 import TodoItem from '../components/TodoItem'
 import WeekStrip from '../components/WeekStrip'
 import { Alert, ArrowRight, ChevronLeft, ChevronRight } from '../components/Icons'
 import { useTodos } from '../context/useTodos'
+import { useSwipeDays, type SwipeDirection } from '../components/useSwipeDays'
 import { addDays, formatLong, formatShort, isValidKey, relativeLabel, todayKey } from '../dates'
 
 export default function DayPage() {
   const { date } = useParams()
   const { todos, moveTodos } = useTodos()
   const today = todayKey()
+  const swipe = (useLocation().state as { swipe?: SwipeDirection } | null)?.swipe
+  useSwipeDays(isValidKey(date) ? date : today)
 
   if (!isValidKey(date)) return <Navigate to={`/day/${today}`} replace />
 
@@ -29,7 +32,8 @@ export default function DayPage() {
   const [weekday, ...rest] = formatLong(date).split(', ')
 
   return (
-    <section className="page">
+    // Keyed by day so a swipe replays the slide-in animation.
+    <section key={date} className={`page ${swipe ? `swipe-${swipe}` : ''}`}>
       <WeekStrip date={date} />
 
       <header className="day-header">
