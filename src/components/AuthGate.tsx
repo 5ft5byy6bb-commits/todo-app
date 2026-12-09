@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import type { Session } from '@supabase/supabase-js'
+import type { Session, User } from '@supabase/supabase-js'
+import { AccountContext, type Account } from '../context/useAccount'
 import { supabase } from '../supabase'
 import { Eye, EyeOff } from './Icons'
 
@@ -15,10 +16,27 @@ export default function AuthGate({ children }: { children: (userId: string) => R
     return () => data.subscription.unsubscribe()
   }, [])
 
+  // The saved session can hold an outdated role, so ask the server for the current one.
+  const [freshUser, setFreshUser] = useState<User | null>(null)
+  const userId = session?.user.id
+  useEffect(() => {
+    if (!userId) return
+    supabase.auth.getUser().then(({ data }) => data.user?.id === userId && setFreshUser(data.user))
+  }, [userId])
+
   if (session === undefined) return <div className="gate" aria-busy="true" />
   if (!session) return <AuthForm />
+  const user = freshUser?.id === session.user.id ? freshUser : session.user
+  const account: Account = {
+    username: user.user_metadata?.username ?? user.email ?? '',
+    isAdmin: user.app_metadata?.role === 'admin',
+  }
   // Keyed by user, so switching accounts starts from a clean state.
-  return <div key={session.user.id} style={{ display: 'contents' }}>{children(session.user.id)}</div>
+  return (
+    <AccountContext.Provider value={account}>
+      <div key={session.user.id} style={{ display: 'contents' }}>{children(session.user.id)}</div>
+    </AccountContext.Provider>
+  )
 }
 
 /** Accounts use a username; Supabase needs an email, so each username maps to a placeholder address. */

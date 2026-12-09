@@ -1,12 +1,9 @@
-import { useEffect, useState } from 'react'
 import { Lock } from '../components/Icons'
+import { useAccount } from '../context/useAccount'
 import { supabase } from '../supabase'
 
 export default function AboutPage() {
-  const [username, setEmail] = useState('')
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.user_metadata.username ?? data.user?.email ?? ''))
-  }, [])
+  const { username, isAdmin } = useAccount()
 
   return (
     <section className="page">
@@ -31,7 +28,7 @@ export default function AboutPage() {
       <div className="card lock-card">
         <div>
           <p className="lock-title">Signed in</p>
-          <p className="hint">{username || ' '}</p>
+          <p className="hint">{username}{isAdmin && ' · Admin'}</p>
         </div>
         <button className="btn btn-soft" onClick={() => supabase.auth.signOut()}>
           <Lock />

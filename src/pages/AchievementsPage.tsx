@@ -3,6 +3,7 @@ import {
   ACHIEVEMENTS,
   STREAK_ACHIEVEMENTS, currentStreak, type Achievement, type AchievementGroup } from '../achievements'
 import { useTodos } from '../context/useTodos'
+import { useAccount } from '../context/useAccount'
 
 const GROUPS: { id: AchievementGroup; title: string; subtitle: string }[] = [
   { id: 'basics', title: 'Getting started', subtitle: 'Your first steps' },
@@ -15,6 +16,9 @@ const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
 export default function AchievementsPage() {
   const { todos, achievements, unlockAchievement, resetAchievements } = useTodos()
   const { unlocked, completedCount, bestStreak } = achievements
+  // Test mode is for admins only; regular users have to earn their achievements.
+  const { isAdmin } = useAccount()
+  const testMode = ACHIEVEMENT_TEST_MODE && isAdmin
 
   const streak = currentStreak(todos)
   const best = Math.max(bestStreak, streak)
@@ -36,10 +40,10 @@ export default function AchievementsPage() {
         </div>
       </header>
 
-      {ACHIEVEMENT_TEST_MODE && (
+      {testMode && (
         <div className="test-banner">
           <span>
-            <strong>Test mode:</strong> click a greyed-out achievement to unlock it.
+            <strong>Test mode (admin only):</strong> click a greyed-out achievement to unlock it.
           </span>
           <button className="btn btn-soft" onClick={resetAchievements} disabled={unlockedCount === 0}>
             Reset all
@@ -96,7 +100,7 @@ export default function AchievementsPage() {
             {ACHIEVEMENTS.filter((a) => a.group === g.id).map((a) => {
               const at = unlocked[a.id]
               const value = progressOf(a)
-              const clickable = ACHIEVEMENT_TEST_MODE && !at
+              const clickable = testMode && !at
               return (
                 <div
                   key={a.id}
