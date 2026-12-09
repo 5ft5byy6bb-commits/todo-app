@@ -17,4 +17,4 @@ npm run build   # production build into dist/
 
 Pushing to `main` builds the app and deploys it to GitHub Pages (see `.github/workflows/deploy.yml`).
 
-The Supabase URL and publishable key are in `src/supabase.ts`. Achievement test mode is the `ACHIEVEMENT_TEST_MODE` flag in `src/achievements.ts`.
+The Supabase URL and publishable key are in `src/supabase.ts`. Roles live in `app_metadata.role` (`admin` or `user`). For regular users, achievements are worked out by database triggers from their tasks (`achievement_stats`), so they can't be unlocked by hand; only admins get test mode. Achievement test mode is the `ACHIEVEMENT_TEST_MODE` flag in `src/achievements.ts`.
