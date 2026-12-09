@@ -1,7 +1,13 @@
+import { useEffect, useState } from 'react'
 import { Lock } from '../components/Icons'
-import { PASSWORD_LOCK_ENABLED, lockApp } from '../password'
+import { supabase } from '../supabase'
 
 export default function AboutPage() {
+  const [email, setEmail] = useState('')
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ''))
+  }, [])
+
   return (
     <section className="page">
       <header className="day-header">
@@ -17,23 +23,21 @@ export default function AboutPage() {
           at once from the bottom of a day. Unfinished tasks from earlier days show up as overdue
           on today.
         </p>
-        <p>Built with React, TypeScript, Vite and React Router. Tasks are saved in your browser.</p>
+        <p>
+          Built with React, TypeScript, Vite and React Router. Your tasks are saved to your account,
+          so they're the same on every device you sign in on.
+        </p>
       </div>
-      {PASSWORD_LOCK_ENABLED && (
-        <div className="card lock-card">
-          <div>
-            <p className="lock-title">Lock now</p>
-            <p className="hint">
-              The app asks for the password every time it's opened or reloaded. Lock it right away
-              here. Your tasks stay saved.
-            </p>
-          </div>
-          <button className="btn btn-soft" onClick={lockApp}>
-            <Lock />
-            Lock app
-          </button>
+      <div className="card lock-card">
+        <div>
+          <p className="lock-title">Signed in</p>
+          <p className="hint">{email || ' '}</p>
         </div>
-      )}
+        <button className="btn btn-soft" onClick={() => supabase.auth.signOut()}>
+          <Lock />
+          Sign out
+        </button>
+      </div>
     </section>
   )
 }

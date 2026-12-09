@@ -1183,3 +1183,20 @@ button { font: inherit; color: inherit; }
   .chip-label { display: none; }
   .chip-btn { width: 32px; padding: 0; justify-content: center; }
 }
+
+/* ---------- Sign in ---------- */
+.auth-input { letter-spacing: 0; }
+.auth-input + .auth-input { margin-top: 10px; }
+.gate-error.auth-info { color: var(--text-2); }
+.auth-switch {
+  margin-top: 16px;
+  padding: 6px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.auth-switch:hover { color: var(--accent); }
+.loading-screen { display: grid; place-items: center; min-height: 100svh; color: var(--muted); font-size: 14px; }

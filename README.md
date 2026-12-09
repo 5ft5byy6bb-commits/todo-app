@@ -2,9 +2,9 @@
 
 A day-by-day todo app: plan tasks on a calendar, push unfinished ones to the next day, and earn achievements for streaks of perfect days. Dark mode, works on desktop and mobile.
 
-**Live:** https://5ft5byy6bb-commits.github.io/todo-app/ (password protected)
+**Live:** https://5ft5byy6bb-commits.github.io/todo-app/ (sign in with your own account)
 
-Tasks and achievements are saved only in each browser (`localStorage`), so every device and person has their own list.
+Everyone signs up with their own email and password. Tasks and achievements are stored in Supabase (project `todo-app`, tables `todos` and `achievements`); row level security makes sure each user only sees their own rows. Tasks saved in a browser by the old version are imported into the first account that signs in there.
 
 ## Develop
 
@@ -17,4 +17,4 @@ npm run build   # production build into dist/
 
 Pushing to `main` builds the app and deploys it to GitHub Pages (see `.github/workflows/deploy.yml`).
 
-Passwords are set in `src/password.ts` as SHA-256 hashes. Achievement test mode is the `ACHIEVEMENT_TEST_MODE` flag in `src/achievements.ts`.
+The Supabase URL and publishable key are in `src/supabase.ts`. Achievement test mode is the `ACHIEVEMENT_TEST_MODE` flag in `src/achievements.ts`.
