@@ -1,14 +1,29 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addDays, formatShort, relativeLabel, todayKey, type DateKey } from '../dates'
 import { useTodos } from '../context/useTodos'
 import { getLang, useT } from '../i18n'
-import { requestStudyGuide, type GuideError } from '../studyGuides'
+import {
+  ACCEPT,
+  MAX_FILE_MB,
+  MAX_FILES,
+  deleteTopicFiles,
+  fileType,
+  readTopics,
+  requestStudyGuide,
+  uploadTopicFiles,
+  type GuideError,
+} from '../studyGuides'
 import { MAX_STUDY_DAYS, parseTopics, planStudy, type StudySession } from '../studyPlan'
 import Owl from './Owl'
 
 type Step = 'form' | 'plan' | 'done'
 type GuideState = null | 'starting' | { id: string } | { error: GuideError }
+type FileError = GuideError | 'type' | 'size' | 'count' | 'upload'
+interface Upload {
+  name: string
+  path: string
+}
 
 /**
  * Ollie the study owl. Feed it the topics of a test and it plans the study days
@@ -27,6 +42,10 @@ export default function Mascot() {
   const [topicsText, setTopicsText] = useState('')
   const [useAi, setUseAi] = useState(true)
   const [guide, setGuide] = useState<GuideState>(null)
+  const [uploads, setUploads] = useState<Upload[]>([])
+  const [reading, setReading] = useState(false)
+  const [fileError, setFileError] = useState<FileError | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
 
   const topics = useMemo(() => parseTopics(topicsText), [topicsText])
   const plan = useMemo(() => planStudy(topics, testDate, today), [topics, testDate, today])
@@ -56,12 +75,51 @@ export default function Mascot() {
     if (plan.length) setStep('plan')
   }
 
+  /** Uploads the picked files and has Ollie fill in the topics (and subject) from them. */
+  async function pickFiles(e: ChangeEvent<HTMLInputElement>) {
+    const picked = [...(e.target.files ?? [])]
+    e.target.value = ''
+    if (!picked.length) return
+    setFileError(null)
+    if (uploads.length + picked.length > MAX_FILES) return setFileError('count')
+    if (picked.some((f) => !fileType(f))) return setFileError('type')
+    if (picked.some((f) => f.size > MAX_FILE_MB * 1024 * 1024)) return setFileError('size')
+
+    setReading(true)
+    const paths = await uploadTopicFiles(picked)
+    if (!paths) {
+      setReading(false)
+      return setFileError('upload')
+    }
+    setUploads((prev) => [...prev, ...picked.map((f, i) => ({ name: f.name, path: paths[i] }))])
+    const found = await readTopics(paths, getLang())
+    setReading(false)
+    if ('error' in found) return setFileError(found.error)
+    if (!subject.trim() && found.subject) setSubject(found.subject)
+    setTopicsText((text) => {
+      const have = new Set(parseTopics(text).map((x) => x.toLowerCase()))
+      const extra = found.topics.filter((x) => !have.has(x.toLowerCase()))
+      return [text.trim(), ...extra].filter(Boolean).join('\n')
+    })
+  }
+
+  function removeUpload(path: string) {
+    setUploads((prev) => prev.filter((u) => u.path !== path))
+    deleteTopicFiles([path])
+  }
+
   async function addToCalendar() {
     addTodos(plan.map((s) => ({ title: title(s), date: s.date })))
     setStep('done')
-    if (!useAi) return setGuide(null)
+    // From here the files belong to the guide (the server deletes them when it's done), or aren't needed.
+    const files = uploads.map((u) => u.path)
+    setUploads([])
+    if (!useAi) {
+      deleteTopicFiles(files)
+      return setGuide(null)
+    }
     setGuide('starting')
-    setGuide(await requestStudyGuide({ subject: name, testDate, topics, lang: getLang() }))
+    setGuide(await requestStudyGuide({ subject: name, testDate, topics, lang: getLang(), files }))
   }
 
   function go(path: string) {
@@ -71,6 +129,9 @@ export default function Mascot() {
   }
 
   function reset() {
+    deleteTopicFiles(uploads.map((u) => u.path))
+    setUploads([])
+    setFileError(null)
     setSubject('')
     setTopicsText('')
     setTestDate(addDays(today, 7))
@@ -141,6 +202,38 @@ export default function Mascot() {
                     rows={5}
                   />
                 </label>
+                <div className="mascot-files">
+                  <input
+                    ref={fileInput}
+                    type="file"
+                    accept={ACCEPT}
+                    multiple
+                    hidden
+                    onChange={pickFiles}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-soft mascot-upload"
+                    onClick={() => fileInput.current?.click()}
+                    disabled={reading || uploads.length >= MAX_FILES}
+                  >
+                    {reading ? t.reading : `📎 ${t.addFiles}`}
+                  </button>
+                  <small>{t.filesHint(MAX_FILES, MAX_FILE_MB)}</small>
+                  {uploads.length > 0 && (
+                    <ul className="mascot-chips">
+                      {uploads.map((u) => (
+                        <li key={u.path}>
+                          <span>{u.name}</span>
+                          <button type="button" onClick={() => removeUpload(u.path)} aria-label={t.removeFile(u.name)}>
+                            ×
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {fileError && <p className="mascot-file-error">{t.fileErrors[fileError]}</p>}
+                </div>
                 <label className="mascot-ai">
                   <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
                   <span>
@@ -151,7 +244,7 @@ export default function Mascot() {
                 <p className="mascot-hint">
                   {dateTooEarly ? t.dateTooEarly : startsLate ? t.startsLate(MAX_STUDY_DAYS) : t.topicsHint(topics.length)}
                 </p>
-                <button className="btn btn-primary mascot-btn" type="submit" disabled={!plan.length}>
+                <button className="btn btn-primary mascot-btn" type="submit" disabled={!plan.length || reading}>
                   {t.makePlan}
                 </button>
                 <button type="button" className="mascot-link" onClick={() => go('/study')}>

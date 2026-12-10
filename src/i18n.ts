@@ -262,8 +262,23 @@ const en = {
       not_configured: "My AI brain isn't connected yet, so no study guide this time. Your plan is saved.",
       limit: "That's enough study guides for today. Try again tomorrow!",
       failed: "I couldn't start your study guide. Your plan is saved, though.",
+      too_big: 'Your files were too big for a study guide. Your plan is saved, though.',
     },
     openGuide: 'Open study guide',
+    addFiles: 'Add files with your topics',
+    filesHint: (max: number, mb: number) => `Photos of worksheets, PDFs or notes. Up to ${max} files, ${mb} MB each. Ollie fills in the topics, uses them for the study guide and then deletes them.`,
+    reading: 'Ollie is reading…',
+    removeFile: (name: string) => `Remove ${name}`,
+    fileErrors: {
+      type: 'Ollie can read photos, PDFs and text files.',
+      size: 'One of the files is too big.',
+      count: 'That is too many files.',
+      upload: "The upload didn't work. Try again.",
+      too_big: 'Together the files are too big for Ollie.',
+      not_configured: "My AI brain isn't connected yet, so I can't read files.",
+      limit: "That's enough for today. Try again tomorrow!",
+      failed: "I couldn't read the files. You can type the topics instead.",
+    },
     /** A study task's title; subject may be empty. */
     task: (kind: 'learn' | 'review' | 'final' | 'test', subject: string, topic: string) => {
       const text =
@@ -296,6 +311,8 @@ const en = {
     tips: 'Study tips',
     aiNote: 'Written by AI. It can make mistakes, so check anything important against your school notes.',
     delete: 'Delete study guide',
+    savePdf: 'PDF',
+    saveText: 'Text',
     confirmDelete: 'Delete this study guide?',
   },
 
@@ -548,8 +565,23 @@ const de: Messages = {
       not_configured: 'Mein KI-Gehirn ist noch nicht verbunden, deshalb diesmal kein Lernzettel. Dein Plan ist gespeichert.',
       limit: 'Für heute sind das genug Lernzettel. Versuch es morgen wieder!',
       failed: 'Ich konnte deinen Lernzettel nicht starten. Dein Plan ist aber gespeichert.',
+      too_big: 'Deine Dateien waren zu groß für einen Lernzettel. Dein Plan ist aber gespeichert.',
     },
     openGuide: 'Lernzettel öffnen',
+    addFiles: 'Dateien mit deinen Themen hinzufügen',
+    filesHint: (max, mb) => `Fotos von Arbeitsblättern, PDFs oder Notizen. Bis zu ${max} Dateien, je ${mb} MB. Ollie trägt die Themen ein, nutzt sie für den Lernzettel und löscht sie danach.`,
+    reading: 'Ollie liest…',
+    removeFile: (name) => `${name} entfernen`,
+    fileErrors: {
+      type: 'Ollie kann Fotos, PDFs und Textdateien lesen.',
+      size: 'Eine der Dateien ist zu groß.',
+      count: 'Das sind zu viele Dateien.',
+      upload: 'Das Hochladen hat nicht geklappt. Versuch es noch einmal.',
+      too_big: 'Zusammen sind die Dateien zu groß für Ollie.',
+      not_configured: 'Mein KI-Gehirn ist noch nicht verbunden, deshalb kann ich keine Dateien lesen.',
+      limit: 'Für heute reicht es. Versuch es morgen wieder!',
+      failed: 'Ich konnte die Dateien nicht lesen. Du kannst die Themen auch eintippen.',
+    },
     task: (kind, subject, topic) => {
       if (kind === 'test') return subject ? `📝 Test: ${subject}` : '📝 Test'
       const text = kind === 'learn' ? `${topic} lernen` : kind === 'review' ? `${topic} wiederholen` : 'Alle Themen wiederholen'
@@ -580,6 +612,8 @@ const de: Messages = {
     tips: 'Lerntipps',
     aiNote: 'Von KI geschrieben. Sie kann Fehler machen, also prüf Wichtiges mit deinen Unterlagen aus der Schule.',
     delete: 'Lernzettel löschen',
+    savePdf: 'PDF',
+    saveText: 'Text',
     confirmDelete: 'Diesen Lernzettel löschen?',
   },
 

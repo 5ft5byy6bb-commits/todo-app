@@ -91,3 +91,6 @@ export const BookOpen = (p: IconProps) => (
 export const GraduationCap = (p: IconProps) => (
   <Svg {...p}><path d="M12 4 2 9l10 5 10-5z" /><path d="M6 11v5c3 2.5 9 2.5 12 0v-5" /><path d="M22 9v6" /></Svg>
 )
+export const Download = (p: IconProps) => (
+  <Svg {...p}><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></Svg>
+)

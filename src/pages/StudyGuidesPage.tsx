@@ -4,7 +4,7 @@ import { formatShort } from '../dates'
 import { useT } from '../i18n'
 import { deleteStudyGuide, getStudyGuide, listStudyGuides, type StudyGuide } from '../studyGuides'
 import Owl from '../components/Owl'
-import { ChevronLeft, Trash } from '../components/Icons'
+import { ChevronLeft, Download, Trash } from '../components/Icons'
 
 const POLL_MS = 4000
 
@@ -94,6 +94,29 @@ export function StudyGuidePage() {
     navigate('/study')
   }
 
+  /** Prints the guide with every answer shown, so the browser can save it as a PDF. */
+  function savePdf() {
+    const closed = [...document.querySelectorAll<HTMLDetailsElement>('.study-practice details:not([open])')]
+    closed.forEach((d) => (d.open = true))
+    const restore = () => {
+      closed.forEach((d) => (d.open = false))
+      window.removeEventListener('afterprint', restore)
+    }
+    window.addEventListener('afterprint', restore)
+    window.print()
+  }
+
+  function downloadText() {
+    if (!guide?.content) return
+    const blob = new Blob([guideAsText(guide, t)], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${fileName(guide.subject || t.untitled)}.txt`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   if (guide === undefined) return <section className="page" />
 
   const content = guide?.content
@@ -115,9 +138,21 @@ export function StudyGuidePage() {
               <div className="eyebrow">{t.testOn(formatShort(guide.test_date))}</div>
               <h1>{guide.subject || t.untitled}</h1>
             </div>
-            <button type="button" className="btn btn-soft study-delete" onClick={remove} aria-label={t.delete} title={t.delete}>
-              <Trash />
-            </button>
+            <div className="study-actions">
+              {guide.status === 'ready' && content && (
+                <>
+                  <button type="button" className="btn btn-soft" onClick={savePdf}>
+                    <Download /> {t.savePdf}
+                  </button>
+                  <button type="button" className="btn btn-soft" onClick={downloadText}>
+                    <Download /> {t.saveText}
+                  </button>
+                </>
+              )}
+              <button type="button" className="btn btn-soft study-delete" onClick={remove} aria-label={t.delete} title={t.delete}>
+                <Trash />
+              </button>
+            </div>
           </header>
 
           {guide.status === 'pending' && (
@@ -194,4 +229,29 @@ export function StudyGuidePage() {
       )}
     </section>
   )
+}
+
+const fileName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || 'study-guide'
+
+/** The guide as a plain text file, answers included. */
+function guideAsText(guide: StudyGuide, t: ReturnType<typeof useT>['studyGuides']): string {
+  const c = guide.content!
+  const title = guide.subject || t.untitled
+  const lines = [title, '='.repeat(title.length), t.testOn(formatShort(guide.test_date)), '', c.overview, '']
+  c.topics.forEach((topic, i) => {
+    const heading = `${i + 1}. ${topic.name}`
+    lines.push(heading, '-'.repeat(heading.length), topic.summary, '', `${t.keyPoints}:`)
+    topic.keyPoints.forEach((p) => lines.push(`  • ${p}`))
+    if (topic.example) lines.push('', `${t.example}:`, topic.example)
+    lines.push('', `${t.practice}:`)
+    topic.practice.forEach((q, j) => lines.push(`  ${j + 1}) ${q.question}`, `     → ${q.answer}`))
+    lines.push('')
+  })
+  if (c.tips.length) {
+    lines.push(t.tips, '-'.repeat(t.tips.length))
+    c.tips.forEach((tip) => lines.push(`  • ${tip}`))
+    lines.push('')
+  }
+  lines.push(t.aiNote)
+  return lines.join('\n')
 }
