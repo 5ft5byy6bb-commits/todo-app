@@ -1,16 +1,16 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import Anthropic from "npm:@anthropic-ai/sdk@1.19.0";
-import { zodOutputFormat } from "npm:@anthropic-ai/sdk@1.19.0/helpers/zod";
 import { z } from "npm:zod@4.6.7";
 
 // Ollie's AI study guides. The app sends a test's subject, date and topics; this saves a
-// "pending" guide, answers right away with its id, and asks Claude to write the guide in
-// the background. The app shows the guide once its status turns "ready".
-// Needs the ANTHROPIC_API_KEY secret, set in the Supabase dashboard.
+// "pending" guide, answers right away with its id, and writes the guide in
+// the background with Google's Gemini API (free tier). The app shows the guide once its
+// status turns "ready". Needs the GEMINI_API_KEY secret, set in the Supabase dashboard.
 
 const MAX_TOPICS = 20;
-const DAILY_LIMIT = 10; // guides per user per day, so one account can't run up the bill
+const DAILY_LIMIT = 10; // guides per user per day, to stay well inside the free tier's limits
+// Tried in order: an alias for Google's newest Flash model, then a fixed one in case the alias is unavailable.
+const MODELS = (Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-latest,gemini-2.5-flash").split(",");
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -35,6 +35,37 @@ const Guide = z.object({
   tips: z.array(z.string()),
 });
 
+// The same shape as Guide, as the schema Gemini fills in.
+const str = { type: "STRING" };
+const strs = { type: "ARRAY", items: str };
+const GUIDE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    overview: str,
+    topics: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          name: str,
+          summary: str,
+          keyPoints: strs,
+          example: str,
+          practice: {
+            type: "ARRAY",
+            items: { type: "OBJECT", properties: { question: str, answer: str }, required: ["question", "answer"] },
+          },
+        },
+        required: ["name", "summary", "keyPoints", "example", "practice"],
+        propertyOrdering: ["name", "summary", "keyPoints", "example", "practice"],
+      },
+    },
+    tips: strs,
+  },
+  required: ["overview", "topics", "tips"],
+  propertyOrdering: ["overview", "topics", "tips"],
+};
+
 const SYSTEM = `You are Ollie, a friendly study owl inside a student's to-do app. You write study guides for school tests.
 
 Write for a school student: clear, correct and encouraging, without filler. For each topic give
@@ -49,7 +80,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply(405, { error: "method" });
 
-  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) return reply(503, { error: "not_configured" });
 
   // Who is asking: the signed-in user from the app's session token.
@@ -103,32 +134,47 @@ async function write(
   apiKey: string,
   admin: ReturnType<typeof createClient>,
 ) {
-  try {
-    const client = new Anthropic({ apiKey });
-    const language = input.lang === "de" ? "German" : "English";
-    const response = await client.beta.messages.parse({
-      model: "claude-opus-5-5",
-      max_tokens: 16000,
-      // If Claude declines (a rare false positive on school topics), retry on a fallback model.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "low", format: zodOutputFormat(Guide) },
-      system: SYSTEM,
-      messages: [{
-        role: "user",
-        content:
-          `Write the study guide in ${language}.\n` +
-          `Subject: ${input.subject || "(not given, infer it from the topics)"}\n` +
-          `Test date: ${input.testDate}\n` +
-          `Topics:\n${input.topics.map((t) => `- ${t}`).join("\n")}`,
-      }],
-    });
-    const guide = response.stop_reason === "refusal" ? null : response.parsed_output;
-    await admin.from("study_guides")
-      .update(guide ? { status: "ready", content: guide } : { status: "failed" })
-      .eq("id", id);
-  } catch (e) {
-    console.error("study guide failed", e instanceof Error ? e.message : e);
-    await admin.from("study_guides").update({ status: "failed" }).eq("id", id);
+  const language = input.lang === "de" ? "German" : "English";
+  const prompt =
+    `Write the study guide in ${language}.\n` +
+    `Subject: ${input.subject || "(not given, infer it from the topics)"}\n` +
+    `Test date: ${input.testDate}\n` +
+    `Topics:\n${input.topics.map((t) => `- ${t}`).join("\n")}`;
+
+  let guide: z.infer<typeof Guide> | null = null;
+  for (const model of MODELS) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model.trim()}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM }] },
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json", responseSchema: GUIDE_SCHEMA },
+          }),
+        },
+      );
+      if (!res.ok) {
+        console.error(`gemini ${model} ${res.status}`, (await res.text()).slice(0, 300));
+        continue; // e.g. this model isn't available: try the next one
+      }
+      const data = await res.json();
+      const text = (data?.candidates?.[0]?.content?.parts ?? [])
+        .map((p: { text?: string }) => p.text ?? "").join("");
+      const parsed = Guide.safeParse(JSON.parse(text));
+      if (parsed.success) {
+        guide = parsed.data;
+        break;
+      }
+      console.error(`gemini ${model} returned an unexpected shape`);
+    } catch (e) {
+      console.error(`gemini ${model} failed`, e instanceof Error ? e.message : e);
+    }
   }
+
+  await admin.from("study_guides")
+    .update(guide ? { status: "ready", content: guide } : { status: "failed" })
+    .eq("id", id);
 }
