@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "allow": [
+      "Bash",
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "WebFetch",
+      "WebSearch",
+      "Skill",
+      "mcp__Supabase",
+      "mcp__claude-code-remote"
+    ]
+  },
+  "skipDangerousModePermissionPrompt": true
+}
