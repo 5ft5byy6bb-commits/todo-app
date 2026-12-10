@@ -6,6 +6,7 @@ import AboutPage from './pages/AboutPage'
 import GuidePage from './pages/GuidePage'
 import AchievementsPage from './pages/AchievementsPage'
 import NotFoundPage from './pages/NotFoundPage'
+import { StudyGuidePage, StudyGuidesPage } from './pages/StudyGuidesPage'
 import { todayKey } from './dates'
 
 // Works out "today" each time it's shown, not once when the app starts.
@@ -23,6 +24,8 @@ export default function App() {
         <Route path="achievements" element={<AchievementsPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="guide" element={<GuidePage />} />
+        <Route path="study" element={<StudyGuidesPage />} />
+        <Route path="study/:id" element={<StudyGuidePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

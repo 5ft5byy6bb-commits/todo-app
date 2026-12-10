@@ -6,7 +6,7 @@ import { currentStreak } from '../achievements'
 import AchievementToasts from './AchievementToasts'
 import Calendar from './Calendar'
 import StreakCelebration from './StreakCelebration'
-import { BookOpen, CalendarIcon, CheckCircle, Circle, Flame, Info, ListIcon, LogOut, Sun, Trophy } from './Icons'
+import { BookOpen, CalendarIcon, GraduationCap, CheckCircle, Circle, Flame, Info, ListIcon, LogOut, Sun, Trophy } from './Icons'
 import { signOut } from '../supabase'
 import { locale, useT } from '../i18n'
 import LanguageSwitch from './LanguageSwitch'
@@ -46,6 +46,7 @@ export default function Layout() {
     { to: '/active', label: t.open, short: t.open, count: open, icon: <Circle /> },
     { to: '/completed', label: t.completed, short: t.done, count: todos.length - open, icon: <CheckCircle /> },
     { to: '/achievements', label: t.achievements, short: t.achievements, count: 0, icon: <Trophy /> },
+    { to: '/study', label: t.studyGuides, short: t.studyGuides, count: 0, icon: <GraduationCap /> },
   ]
 
   // The mobile tab bar swaps "All tasks" for the Info guide.

@@ -88,3 +88,6 @@ export const BookOpen = (p: IconProps) => (
     <path d="M12 6.5v12" />
   </Svg>
 )
+export const GraduationCap = (p: IconProps) => (
+  <Svg {...p}><path d="M12 4 2 9l10 5 10-5z" /><path d="M6 11v5c3 2.5 9 2.5 12 0v-5" /><path d="M22 9v6" /></Svg>
+)

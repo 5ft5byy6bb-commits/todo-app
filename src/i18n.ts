@@ -78,6 +78,7 @@ const en = {
     completed: 'Completed',
     done: 'Done',
     achievements: 'Achievements',
+    studyGuides: 'Study guides',
     about: 'About',
     info: 'Info',
     logOut: 'Log out',
@@ -228,7 +229,7 @@ const en = {
       ['Swipe between days', 'On a phone, swipe left or right anywhere to jump to the next or previous day.'],
       ['One account, every device', 'Your tasks live in your account, so they match on your phone and your computer. Stay signed in with Remember me, or log out anytime.'],
       ['English and German', 'Switch the whole app between English and German whenever you like.'],
-      ['Ollie, your study owl', 'Tap the owl, tell it your test date and topics, and it spreads learning and review sessions over the days before and puts them into your calendar.'],
+      ['Ollie, your study owl', 'Tap the owl, tell it your test date and topics, and it spreads learning and review sessions over the days before and puts them into your calendar. It can also write you an AI study guide with summaries and practice questions.'],
     ] as [string, string][],
   },
 
@@ -253,6 +254,16 @@ const en = {
     addToCalendar: 'Add to calendar',
     another: 'Plan another test',
     showPlan: 'Show me',
+    useAi: 'Also write me a study guide with AI',
+    useAiHint: 'Summaries, key points and practice questions for every topic.',
+    myGuides: 'My study guides',
+    guideWriting: "I'm writing your study guide now. It takes about a minute.",
+    guideErrors: {
+      not_configured: "My AI brain isn't connected yet, so no study guide this time. Your plan is saved.",
+      limit: "That's enough study guides for today. Try again tomorrow!",
+      failed: "I couldn't start your study guide. Your plan is saved, though.",
+    },
+    openGuide: 'Open study guide',
     /** A study task's title; subject may be empty. */
     task: (kind: 'learn' | 'review' | 'final' | 'test', subject: string, topic: string) => {
       const text =
@@ -260,6 +271,32 @@ const en = {
       if (kind === 'test') return subject ? `📝 ${subject} test` : '📝 Test'
       return subject ? `${subject}: ${text[0].toLowerCase()}${text.slice(1)}` : text
     },
+  },
+
+  studyGuides: {
+    eyebrow: 'Written by Ollie',
+    title: 'Study guides',
+    untitled: 'Study guide',
+    testOn: (date: string) => `Test on ${date}`,
+    topicCount: (n: number) => `${n} ${n === 1 ? 'topic' : 'topics'}`,
+    status: { pending: 'Writing…', ready: 'Ready', failed: 'Failed' },
+    emptyTitle: 'No study guides yet',
+    emptyText: 'Tap Ollie, enter a test and its topics, and tick the AI study guide box.',
+    loadError: "Couldn't load your study guides.",
+    all: 'All study guides',
+    notFound: "This study guide doesn't exist anymore.",
+    writingTitle: 'Ollie is writing…',
+    writingText: 'Your study guide will appear here in about a minute.',
+    failedTitle: 'Something went wrong',
+    failedText: "Ollie couldn't write this study guide. Plan the test again to try once more.",
+    keyPoints: 'Key points',
+    example: 'Example',
+    practice: 'Practice questions',
+    showAnswer: 'Show answer',
+    tips: 'Study tips',
+    aiNote: 'Written by AI. It can make mistakes, so check anything important against your school notes.',
+    delete: 'Delete study guide',
+    confirmDelete: 'Delete this study guide?',
   },
 
   /** Title and description of an achievement. */
@@ -328,6 +365,7 @@ const de: Messages = {
     completed: 'Erledigt',
     done: 'Erledigt',
     achievements: 'Erfolge',
+    studyGuides: 'Lernzettel',
     about: 'Über',
     info: 'Info',
     logOut: 'Abmelden',
@@ -477,7 +515,7 @@ const de: Messages = {
       ['Zwischen Tagen wischen', 'Wische auf dem Handy irgendwo nach links oder rechts, um zum nächsten oder vorherigen Tag zu springen.'],
       ['Ein Konto, jedes Gerät', 'Deine Aufgaben liegen in deinem Konto, also sind sie auf Handy und Computer gleich. Bleib mit „Angemeldet bleiben“ angemeldet oder melde dich jederzeit ab.'],
       ['Englisch und Deutsch', 'Stell die ganze App jederzeit zwischen Englisch und Deutsch um.'],
-      ['Ollie, deine Lern-Eule', 'Tipp auf die Eule, nenn ihr Testdatum und Themen, und sie verteilt Lern- und Wiederholungseinheiten auf die Tage davor und trägt sie in deinen Kalender ein.'],
+      ['Ollie, deine Lern-Eule', 'Tipp auf die Eule, nenn ihr Testdatum und Themen, und sie verteilt Lern- und Wiederholungseinheiten auf die Tage davor und trägt sie in deinen Kalender ein. Auf Wunsch schreibt sie dir auch einen KI-Lernzettel mit Zusammenfassungen und Übungsfragen.'],
     ],
   },
 
@@ -502,11 +540,47 @@ const de: Messages = {
     addToCalendar: 'In den Kalender',
     another: 'Weiteren Test planen',
     showPlan: 'Zeig her',
+    useAi: 'Schreib mir auch einen Lernzettel mit KI',
+    useAiHint: 'Zusammenfassungen, wichtige Punkte und Übungsfragen zu jedem Thema.',
+    myGuides: 'Meine Lernzettel',
+    guideWriting: 'Ich schreibe jetzt deinen Lernzettel. Das dauert etwa eine Minute.',
+    guideErrors: {
+      not_configured: 'Mein KI-Gehirn ist noch nicht verbunden, deshalb diesmal kein Lernzettel. Dein Plan ist gespeichert.',
+      limit: 'Für heute sind das genug Lernzettel. Versuch es morgen wieder!',
+      failed: 'Ich konnte deinen Lernzettel nicht starten. Dein Plan ist aber gespeichert.',
+    },
+    openGuide: 'Lernzettel öffnen',
     task: (kind, subject, topic) => {
       if (kind === 'test') return subject ? `📝 Test: ${subject}` : '📝 Test'
       const text = kind === 'learn' ? `${topic} lernen` : kind === 'review' ? `${topic} wiederholen` : 'Alle Themen wiederholen'
       return subject ? `${subject}: ${text}` : text
     },
+  },
+
+  studyGuides: {
+    eyebrow: 'Geschrieben von Ollie',
+    title: 'Lernzettel',
+    untitled: 'Lernzettel',
+    testOn: (date) => `Test am ${date}`,
+    topicCount: (n) => `${n} ${n === 1 ? 'Thema' : 'Themen'}`,
+    status: { pending: 'Wird geschrieben…', ready: 'Fertig', failed: 'Fehlgeschlagen' },
+    emptyTitle: 'Noch keine Lernzettel',
+    emptyText: 'Tipp auf Ollie, gib einen Test mit seinen Themen ein und hak den KI-Lernzettel an.',
+    loadError: 'Deine Lernzettel konnten nicht geladen werden.',
+    all: 'Alle Lernzettel',
+    notFound: 'Diesen Lernzettel gibt es nicht mehr.',
+    writingTitle: 'Ollie schreibt…',
+    writingText: 'Dein Lernzettel erscheint hier in etwa einer Minute.',
+    failedTitle: 'Etwas ist schiefgelaufen',
+    failedText: 'Ollie konnte diesen Lernzettel nicht schreiben. Plane den Test noch einmal, um es erneut zu versuchen.',
+    keyPoints: 'Wichtige Punkte',
+    example: 'Beispiel',
+    practice: 'Übungsfragen',
+    showAnswer: 'Antwort zeigen',
+    tips: 'Lerntipps',
+    aiNote: 'Von KI geschrieben. Sie kann Fehler machen, also prüf Wichtiges mit deinen Unterlagen aus der Schule.',
+    delete: 'Lernzettel löschen',
+    confirmDelete: 'Diesen Lernzettel löschen?',
   },
 
   achievement: (a) => {

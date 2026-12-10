@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addDays, formatShort, relativeLabel, todayKey, type DateKey } from '../dates'
 import { useTodos } from '../context/useTodos'
-import { useT } from '../i18n'
+import { getLang, useT } from '../i18n'
+import { requestStudyGuide, type GuideError } from '../studyGuides'
 import { MAX_STUDY_DAYS, parseTopics, planStudy, type StudySession } from '../studyPlan'
 import Owl from './Owl'
 
 type Step = 'form' | 'plan' | 'done'
+type GuideState = null | 'starting' | { id: string } | { error: GuideError }
 
 /**
  * Ollie the study owl. Feed it the topics of a test and it plans the study days
@@ -23,6 +25,8 @@ export default function Mascot() {
   const [subject, setSubject] = useState('')
   const [testDate, setTestDate] = useState<DateKey>(() => addDays(todayKey(), 7))
   const [topicsText, setTopicsText] = useState('')
+  const [useAi, setUseAi] = useState(true)
+  const [guide, setGuide] = useState<GuideState>(null)
 
   const topics = useMemo(() => parseTopics(topicsText), [topicsText])
   const plan = useMemo(() => planStudy(topics, testDate, today), [topics, testDate, today])
@@ -52,15 +56,25 @@ export default function Mascot() {
     if (plan.length) setStep('plan')
   }
 
-  function addToCalendar() {
+  async function addToCalendar() {
     addTodos(plan.map((s) => ({ title: title(s), date: s.date })))
     setStep('done')
+    if (!useAi) return setGuide(null)
+    setGuide('starting')
+    setGuide(await requestStudyGuide({ subject: name, testDate, topics, lang: getLang() }))
+  }
+
+  function go(path: string) {
+    setOpen(false)
+    reset()
+    navigate(path)
   }
 
   function reset() {
     setSubject('')
     setTopicsText('')
     setTestDate(addDays(today, 7))
+    setGuide(null)
     setStep('form')
   }
 
@@ -127,11 +141,21 @@ export default function Mascot() {
                     rows={5}
                   />
                 </label>
+                <label className="mascot-ai">
+                  <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
+                  <span>
+                    <strong>✨ {t.useAi}</strong>
+                    <small>{t.useAiHint}</small>
+                  </span>
+                </label>
                 <p className="mascot-hint">
                   {dateTooEarly ? t.dateTooEarly : startsLate ? t.startsLate(MAX_STUDY_DAYS) : t.topicsHint(topics.length)}
                 </p>
                 <button className="btn btn-primary mascot-btn" type="submit" disabled={!plan.length}>
                   {t.makePlan}
+                </button>
+                <button type="button" className="mascot-link" onClick={() => go('/study')}>
+                  {t.myGuides}
                 </button>
               </form>
             )}
@@ -161,22 +185,31 @@ export default function Mascot() {
               </>
             )}
 
+            {step === 'done' && guide && (
+              <p className={`mascot-guide ${typeof guide === 'object' && 'error' in guide ? 'is-error' : ''}`}>
+                {guide === 'starting' || 'id' in guide ? t.guideWriting : t.guideErrors[guide.error]}
+              </p>
+            )}
+
             {step === 'done' && (
               <div className="mascot-actions">
                 <button type="button" className="btn btn-soft" onClick={reset}>
                   {t.another}
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => {
-                    setOpen(false)
-                    reset()
-                    if (firstDay) navigate(`/day/${firstDay}`)
-                  }}
-                >
-                  {t.showPlan}
-                </button>
+                {guide && typeof guide === 'object' && 'id' in guide ? (
+                  <button type="button" className="btn btn-primary" onClick={() => go(`/study/${guide.id}`)}>
+                    {t.openGuide}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={guide === 'starting'}
+                    onClick={() => firstDay && go(`/day/${firstDay}`)}
+                  >
+                    {t.showPlan}
+                  </button>
+                )}
               </div>
             )}
           </div>
