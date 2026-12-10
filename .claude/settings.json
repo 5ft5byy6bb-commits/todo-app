@@ -1,6 +1,6 @@
 {
   "permissions": {
-    "defaultMode": "bypassPermissions",
+    "defaultMode": "default",
     "allow": [
       "Bash",
       "Read",
@@ -13,7 +13,14 @@
       "Skill",
       "mcp__Supabase",
       "mcp__claude-code-remote"
+    ],
+    "ask": [
+      "mcp__Supabase__execute_sql",
+      "mcp__Supabase__apply_migration",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)"
     ]
-  },
-  "skipDangerousModePermissionPrompt": true
+  }
 }
