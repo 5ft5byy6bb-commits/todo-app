@@ -1663,3 +1663,79 @@ button { font: inherit; color: inherit; }
   .cal-toggle svg { display: none; }
   .mobile-bar .icon-round, .mobile-bar .lang-round { width: 32px; height: 32px; }
 }
+
+/* Ollie's study-day picker */
+.mascot-days { height: 42px; gap: 8px; justify-content: center; }
+.mascot-days-off {
+  padding: 2px 8px;
+  font-size: 12px;
+  color: var(--warn);
+  background: rgba(217, 164, 91, 0.12);
+  border-radius: 999px;
+}
+.days-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(4, 5, 8, 0.5); }
+.days-panel {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 130;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(400px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 18px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  box-shadow: var(--edge), var(--shadow-lg);
+  transform: translate(-50%, -50%);
+  animation: days-in 240ms var(--ease);
+}
+@keyframes days-in {
+  from { opacity: 0; transform: translate(-50%, -46%) scale(0.97); }
+}
+.days-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.days-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.days-hint { margin: -4px 0 0; font-size: 13px; line-height: 19px; color: var(--text-2); }
+.days-month { margin: 0; font-size: 13px; font-weight: 600; color: var(--text); text-transform: capitalize; }
+.days-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.days-weekday { padding-bottom: 2px; font-size: 11px; font-weight: 600; text-align: center; color: var(--muted); }
+.days-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 4px 2px;
+  font: inherit;
+  color: var(--text);
+  background: rgba(139, 123, 255, 0.1);
+  border: 1px solid rgba(139, 123, 255, 0.3);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), opacity var(--fast) var(--ease);
+}
+@media (hover: hover) {
+  .days-cell:hover:not(:disabled) { background: rgba(139, 123, 255, 0.18); }
+  .days-cell.is-off:hover:not(:disabled) { background: var(--hover); }
+}
+.days-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.days-cell:disabled { cursor: not-allowed; }
+.days-date { font-size: 15px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.days-count { font-size: 11px; line-height: 1; color: var(--accent-ink); }
+.days-cell.is-off {
+  background: none;
+  border-style: dashed;
+  border-color: var(--line-strong);
+  color: var(--muted);
+}
+.days-cell.is-off .days-date { text-decoration: line-through; }
+.days-cell.is-off .days-count { color: var(--muted); }
+.days-cell.is-test { cursor: default; background: rgba(229, 115, 115, 0.12); border-color: rgba(229, 115, 115, 0.4); }
+.days-cell.is-test .days-count { color: var(--danger); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .days-panel { animation: none; }
+}

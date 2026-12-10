@@ -14,8 +14,9 @@ import {
   uploadTopicFiles,
   type GuideError,
 } from '../studyGuides'
-import { MAX_STUDY_DAYS, parseTopics, planStudy, type StudySession } from '../studyPlan'
+import { MAX_STUDY_DAYS, parseTopics, planStudy, studyWindow, type StudySession } from '../studyPlan'
 import Owl from './Owl'
+import StudyDays from './StudyDays'
 import { GraduationCap } from './Icons'
 
 type Step = 'form' | 'plan' | 'done'
@@ -47,9 +48,19 @@ export default function Mascot() {
   const [reading, setReading] = useState(false)
   const [fileError, setFileError] = useState<FileError | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
+  /** Days the user can't study; the planner moves their sessions to the other days. */
+  const [skip, setSkip] = useState<ReadonlySet<DateKey>>(() => new Set())
+  const [pickingDays, setPickingDays] = useState(false)
 
   const topics = useMemo(() => parseTopics(topicsText), [topicsText])
-  const plan = useMemo(() => planStudy(topics, testDate, today), [topics, testDate, today])
+  const windowDays = useMemo(() => studyWindow(testDate, today), [testDate, today])
+  const plan = useMemo(() => planStudy(topics, testDate, today, skip), [topics, testDate, today, skip])
+  const daysOff = windowDays.filter((d) => skip.has(d)).length
+  const counts = useMemo(() => {
+    const byDay = new Map<DateKey, number>()
+    for (const s of plan) if (s.kind !== 'test') byDay.set(s.date, (byDay.get(s.date) ?? 0) + 1)
+    return byDay
+  }, [plan])
   const name = subject.trim()
   const title = (s: StudySession) => t.task(s.kind, name, s.topic ?? '')
 
@@ -61,10 +72,19 @@ export default function Mascot() {
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    // Escape closes the day picker first, then Ollie.
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && (pickingDays ? setPickingDays(false) : setOpen(false))
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [open, pickingDays])
+
+  function toggleDay(date: DateKey) {
+    setSkip((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(date)) next.add(date)
+      return next
+    })
+  }
 
   function start() {
     setStep('form')
@@ -136,6 +156,8 @@ export default function Mascot() {
     setSubject('')
     setTopicsText('')
     setTestDate(addDays(today, 7))
+    setSkip(new Set())
+    setPickingDays(false)
     setGuide(null)
     setStep('form')
   }
@@ -144,6 +166,13 @@ export default function Mascot() {
   const studyDays = days.length - 1
   const dateTooEarly = testDate <= today
   const startsLate = !dateTooEarly && addDays(today, MAX_STUDY_DAYS) < addDays(testDate, -1)
+
+  const daysButton = (
+    <button type="button" className="btn btn-soft mascot-days" onClick={() => setPickingDays(true)}>
+      📅 {t.chooseDays}
+      {daysOff > 0 && <span className="mascot-days-off">{t.daysOff(daysOff)}</span>}
+    </button>
+  )
 
   const speech =
     step === 'form' ? t.hello : step === 'plan' ? t.planReady(plan.length - 1, studyDays) : t.added(name)
@@ -245,6 +274,7 @@ export default function Mascot() {
                 <p className="mascot-hint">
                   {dateTooEarly ? t.dateTooEarly : startsLate ? t.startsLate(MAX_STUDY_DAYS) : t.topicsHint(topics.length)}
                 </p>
+                {topics.length > 0 && !dateTooEarly && daysButton}
                 <button className="btn btn-primary mascot-btn" type="submit" disabled={!plan.length || reading}>
                   {t.makePlan}
                 </button>
@@ -268,6 +298,7 @@ export default function Mascot() {
                     </li>
                   ))}
                 </ol>
+                {daysButton}
                 <div className="mascot-actions">
                   <button type="button" className="btn btn-soft" onClick={() => setStep('form')}>
                     {t.back}
@@ -307,6 +338,18 @@ export default function Mascot() {
               </div>
             )}
           </div>
+
+          {pickingDays && (
+            <StudyDays
+              days={windowDays}
+              testDate={testDate}
+              skip={skip}
+              counts={counts}
+              onToggle={toggleDay}
+              onReset={() => setSkip(new Set())}
+              onClose={() => setPickingDays(false)}
+            />
+          )}
         </>
       )}
     </>

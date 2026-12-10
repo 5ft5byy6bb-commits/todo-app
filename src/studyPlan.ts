@@ -36,15 +36,32 @@ export function parseTopics(text: string): string[] {
   return topics
 }
 
-/** The plan for a test on `testDate`, studying from `today` on. Empty if there's nothing to plan. */
-export function planStudy(topics: string[], testDate: DateKey, today: DateKey): StudySession[] {
-  if (!topics.length || testDate <= today) return []
-
-  // The study days: up to the day before the test, never before today, at most MAX_STUDY_DAYS.
+/**
+ * The days studying can happen on: up to the day before the test, never before today,
+ * at most MAX_STUDY_DAYS. Empty if the test isn't in the future.
+ */
+export function studyWindow(testDate: DateKey, today: DateKey): DateKey[] {
   const days: DateKey[] = []
   for (let d = addDays(testDate, -1); d >= today && days.length < MAX_STUDY_DAYS; d = addDays(d, -1)) {
     days.unshift(d)
   }
+  return days
+}
+
+/**
+ * The plan for a test on `testDate`, studying from `today` on. Days in `skip` get nothing:
+ * their sessions are spread over the other days. Empty if there's nothing to plan.
+ */
+export function planStudy(
+  topics: string[],
+  testDate: DateKey,
+  today: DateKey,
+  skip: ReadonlySet<DateKey> = new Set(),
+): StudySession[] {
+  if (!topics.length || testDate <= today) return []
+
+  const days = studyWindow(testDate, today).filter((d) => !skip.has(d))
+  if (!days.length) return []
 
   const sessions: StudySession[] = []
   const finalDay = days[days.length - 1]
