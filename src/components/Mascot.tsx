@@ -16,6 +16,7 @@ import {
 } from '../studyGuides'
 import { MAX_STUDY_DAYS, parseTopics, planStudy, type StudySession } from '../studyPlan'
 import Owl from './Owl'
+import { GraduationCap } from './Icons'
 
 type Step = 'form' | 'plan' | 'done'
 type GuideState = null | 'starting' | { id: string } | { error: GuideError }
@@ -247,8 +248,8 @@ export default function Mascot() {
                 <button className="btn btn-primary mascot-btn" type="submit" disabled={!plan.length || reading}>
                   {t.makePlan}
                 </button>
-                <button type="button" className="mascot-link" onClick={() => go('/study')}>
-                  {t.myGuides}
+                <button type="button" className="btn btn-soft mascot-guides" onClick={() => go('/study')}>
+                  <GraduationCap /> {t.myGuides}
                 </button>
               </form>
             )}

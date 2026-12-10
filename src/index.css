@@ -1520,17 +1520,8 @@ button { font: inherit; color: inherit; }
 .mascot-ai span { display: flex; flex-direction: column; gap: 2px; }
 .mascot-ai strong { font-size: 13.5px; font-weight: 550; color: var(--text); }
 .mascot-ai small { font-size: 12.5px; color: var(--text-2); }
-.mascot-link {
-  align-self: center;
-  padding: 4px 8px;
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: 13px;
-  color: var(--accent-ink);
-  cursor: pointer;
-}
-.mascot-link:hover { text-decoration: underline; }
+.mascot-guides { height: 42px; gap: 8px; justify-content: center; }
+.icon-round.active { color: var(--accent-ink); border-color: rgba(139, 123, 255, 0.5); }
 .mascot-guide {
   margin: 0;
   padding: 10px 12px;
@@ -1662,4 +1653,13 @@ button { font: inherit; color: inherit; }
   .study-example { border-left-color: #999; }
   .study-topic-num { color: #fff; background: #555; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .study-note { color: #666; }
+}
+
+/* Very narrow phones: a tighter top bar so every button fits */
+@media (max-width: 380px) {
+  .mobile-bar { gap: 6px; padding-left: 12px; padding-right: 12px; }
+  .mobile-bar .wordmark { font-size: 26px; }
+  .cal-toggle { padding: 0 10px; white-space: nowrap; }
+  .cal-toggle svg { display: none; }
+  .mobile-bar .icon-round, .mobile-bar .lang-round { width: 32px; height: 32px; }
 }

@@ -126,6 +126,9 @@ export default function Layout() {
           <CalendarIcon />
           {shownDate}
         </button>
+        <NavLink to="/study" className="icon-round" aria-label={t.studyGuides} title={t.studyGuides}>
+          <GraduationCap size={18} />
+        </NavLink>
         <LanguageSwitch variant="round" />
         <button type="button" className="icon-round" onClick={signOut} aria-label={t.logOut} title={t.logOut}>
           <LogOut size={18} />
