@@ -17,18 +17,22 @@ interface Props {
 const column = (key: DateKey) => (fromKey(key).getDay() + 6) % 7
 
 /**
- * A small calendar of the days until the test. Tapping a day turns it off (or back on);
- * the planner then spreads that day's topics over the days that are left.
+ * A calendar of the days until the test, one block per month. Tapping a day turns it off
+ * (or back on); the planner then spreads that day's topics over the days that are left.
  */
 export default function StudyDays({ days, testDate, skip, counts, onToggle, onReset, onClose }: Props) {
-  const t = useT().mascot
-  const weekdays = useT().calendar.weekdays
-  const free = days.filter((d) => !skip.has(d)).length
-  const off = days.length - free
-  const first = days[0] ?? testDate
-  const blanks = Array.from({ length: column(first) })
-  const month = (key: DateKey) => formatMonth(fromKey(key).getFullYear(), fromKey(key).getMonth())
-  const months = month(first) === month(testDate) ? month(first) : `${month(first)} – ${month(testDate)}`
+  const tAll = useT()
+  const t = tAll.mascot
+  const weekdays = tAll.calendar.weekdays
+  const off = days.filter((d) => skip.has(d)).length
+  const allOff = days.length > 0 && off === days.length
+
+  // The study days and the test, grouped by month (keys are "YYYY-MM").
+  const months = new Map<string, DateKey[]>()
+  for (const date of [...days, testDate]) {
+    const key = date.slice(0, 7)
+    months.set(key, [...(months.get(key) ?? []), date])
+  }
 
   return (
     <>
@@ -40,42 +44,53 @@ export default function StudyDays({ days, testDate, skip, counts, onToggle, onRe
             ×
           </button>
         </div>
-        <p className="days-hint">{free === 1 && days.length > 1 ? t.daysLast : t.daysHint}</p>
-        <p className="days-month">{months}</p>
+        <p className={`days-hint ${allOff ? 'is-warn' : ''}`}>{allOff ? t.daysAllOff : t.daysHint}</p>
 
-        <div className="days-grid">
-          {weekdays.map((w) => (
-            <span key={w} className="days-weekday">
-              {w}
-            </span>
-          ))}
-          {blanks.map((_, i) => (
-            <span key={`blank-${i}`} />
-          ))}
-          {days.map((date) => {
-            const isOff = skip.has(date)
-            const n = counts.get(date) ?? 0
+        <div className="days-months">
+          {[...months].map(([key, dates]) => {
+            const first = fromKey(dates[0])
             return (
-              <button
-                key={date}
-                type="button"
-                className={`days-cell ${isOff ? 'is-off' : ''}`}
-                aria-pressed={!isOff}
-                aria-label={`${formatLong(date)}, ${isOff ? t.dayOff : t.daySessions(n)}`}
-                title={isOff ? t.dayOff : t.daySessions(n)}
-                // The last free day can't be turned off: there'd be nowhere left to study.
-                disabled={!isOff && free === 1}
-                onClick={() => onToggle(date)}
-              >
-                <span className="days-date">{fromKey(date).getDate()}</span>
-                <span className="days-count">{isOff ? t.dayOff : n || '·'}</span>
-              </button>
+              <section key={key} className="days-month">
+                <h3>{formatMonth(first.getFullYear(), first.getMonth())}</h3>
+                <div className="days-grid">
+                  {weekdays.map((w) => (
+                    <span key={w} className="days-weekday">
+                      {w}
+                    </span>
+                  ))}
+                  {Array.from({ length: column(dates[0]) }, (_, i) => (
+                    <span key={`blank-${i}`} />
+                  ))}
+                  {dates.map((date) => {
+                    if (date === testDate) {
+                      return (
+                        <div key={date} className="days-cell is-test" aria-label={`${formatLong(date)}, ${t.testDay}`}>
+                          <span className="days-date">{fromKey(date).getDate()}</span>
+                          <span className="days-count">{t.testDay}</span>
+                        </div>
+                      )
+                    }
+                    const isOff = skip.has(date)
+                    const n = counts.get(date) ?? 0
+                    return (
+                      <button
+                        key={date}
+                        type="button"
+                        className={`days-cell ${isOff ? 'is-off' : ''}`}
+                        aria-pressed={!isOff}
+                        aria-label={`${formatLong(date)}, ${isOff ? t.dayOff : t.daySessions(n)}`}
+                        title={isOff ? t.dayOff : t.daySessions(n)}
+                        onClick={() => onToggle(date)}
+                      >
+                        <span className="days-date">{fromKey(date).getDate()}</span>
+                        <span className="days-count">{isOff ? t.dayOff : n || '·'}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </section>
             )
           })}
-          <div className="days-cell is-test" aria-label={`${formatLong(testDate)}, ${t.testDay}`}>
-            <span className="days-date">{fromKey(testDate).getDate()}</span>
-            <span className="days-count">{t.testDay}</span>
-          </div>
         </div>
 
         <div className="mascot-actions">

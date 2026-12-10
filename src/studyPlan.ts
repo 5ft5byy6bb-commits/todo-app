@@ -16,8 +16,8 @@ export interface StudySession {
   topic?: string
 }
 
-/** Studying starts at most this many days before the test. */
-export const MAX_STUDY_DAYS = 21
+/** How far ahead a test can be: room for finals, but no endless calendars from a typo'd year. */
+export const MAX_DAYS_AHEAD = 2 * 366
 export const MAX_TOPICS = 20
 
 const KIND_ORDER: Record<SessionKind, number> = { learn: 0, review: 1, final: 2, test: 3 }
@@ -37,12 +37,12 @@ export function parseTopics(text: string): string[] {
 }
 
 /**
- * The days studying can happen on: up to the day before the test, never before today,
- * at most MAX_STUDY_DAYS. Empty if the test isn't in the future.
+ * The days studying can happen on: every day from today up to the day before the test.
+ * Empty if the test isn't in the future.
  */
 export function studyWindow(testDate: DateKey, today: DateKey): DateKey[] {
   const days: DateKey[] = []
-  for (let d = addDays(testDate, -1); d >= today && days.length < MAX_STUDY_DAYS; d = addDays(d, -1)) {
+  for (let d = addDays(testDate, -1); d >= today && days.length < MAX_DAYS_AHEAD; d = addDays(d, -1)) {
     days.unshift(d)
   }
   return days
@@ -50,7 +50,8 @@ export function studyWindow(testDate: DateKey, today: DateKey): DateKey[] {
 
 /**
  * The plan for a test on `testDate`, studying from `today` on. Days in `skip` get nothing:
- * their sessions are spread over the other days. Empty if there's nothing to plan.
+ * their sessions are spread over the other days. If every day is skipped, only the test is
+ * planned. Empty if there's nothing to plan.
  */
 export function planStudy(
   topics: string[],
@@ -61,7 +62,7 @@ export function planStudy(
   if (!topics.length || testDate <= today) return []
 
   const days = studyWindow(testDate, today).filter((d) => !skip.has(d))
-  if (!days.length) return []
+  if (!days.length) return [{ date: testDate, kind: 'test' }]
 
   const sessions: StudySession[] = []
   const finalDay = days[days.length - 1]
@@ -73,7 +74,9 @@ export function planStudy(
   } else {
     // About the first 60% of the days are for learning, the rest for a first review.
     const n = topics.length
-    const learnDays = Math.max(1, Math.min(n, Math.ceil(before.length * 0.6)))
+    // Topics are spread over the learning days, so a long run-up (finals) gets gaps instead of
+    // learning everything in the first few days. Keep at least one day for review when there are two.
+    const learnDays = Math.min(Math.max(1, Math.ceil(before.length * 0.6)), Math.max(1, before.length - 1))
     const reviewDays = before.length - learnDays
     topics.forEach((topic, i) => {
       sessions.push({ date: before[Math.floor((i * learnDays) / n)], kind: 'learn', topic })

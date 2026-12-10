@@ -14,7 +14,7 @@ import {
   uploadTopicFiles,
   type GuideError,
 } from '../studyGuides'
-import { MAX_STUDY_DAYS, parseTopics, planStudy, studyWindow, type StudySession } from '../studyPlan'
+import { MAX_DAYS_AHEAD, parseTopics, planStudy, studyWindow, type StudySession } from '../studyPlan'
 import Owl from './Owl'
 import StudyDays from './StudyDays'
 import { GraduationCap } from './Icons'
@@ -55,7 +55,6 @@ export default function Mascot() {
   const topics = useMemo(() => parseTopics(topicsText), [topicsText])
   const windowDays = useMemo(() => studyWindow(testDate, today), [testDate, today])
   const plan = useMemo(() => planStudy(topics, testDate, today, skip), [topics, testDate, today, skip])
-  const daysOff = windowDays.filter((d) => skip.has(d)).length
   const counts = useMemo(() => {
     const byDay = new Map<DateKey, number>()
     for (const s of plan) if (s.kind !== 'test') byDay.set(s.date, (byDay.get(s.date) ?? 0) + 1)
@@ -165,17 +164,16 @@ export default function Mascot() {
   const firstDay = plan[0]?.date
   const studyDays = days.length - 1
   const dateTooEarly = testDate <= today
-  const startsLate = !dateTooEarly && addDays(today, MAX_STUDY_DAYS) < addDays(testDate, -1)
+  const lastTestDate = addDays(today, MAX_DAYS_AHEAD)
 
   const daysButton = (
     <button type="button" className="btn btn-soft mascot-days" onClick={() => setPickingDays(true)}>
       📅 {t.chooseDays}
-      {daysOff > 0 && <span className="mascot-days-off">{t.daysOff(daysOff)}</span>}
     </button>
   )
 
   const speech =
-    step === 'form' ? t.hello : step === 'plan' ? t.planReady(plan.length - 1, studyDays) : t.added(name)
+    step === 'form' ? t.hello : step === 'plan' ? (studyDays ? t.planReady(plan.length - 1, studyDays) : t.onlyTest) : t.added(name)
 
   return (
     <>
@@ -218,7 +216,8 @@ export default function Mascot() {
                     type="date"
                     value={testDate}
                     min={addDays(today, 1)}
-                    onChange={(e) => e.target.value && setTestDate(e.target.value)}
+                    max={lastTestDate}
+                    onChange={(e) => e.target.value && e.target.value <= lastTestDate && setTestDate(e.target.value)}
                     required
                   />
                 </label>
@@ -272,7 +271,7 @@ export default function Mascot() {
                   </span>
                 </label>
                 <p className="mascot-hint">
-                  {dateTooEarly ? t.dateTooEarly : startsLate ? t.startsLate(MAX_STUDY_DAYS) : t.topicsHint(topics.length)}
+                  {dateTooEarly ? t.dateTooEarly : t.topicsHint(topics.length)}
                 </p>
                 {topics.length > 0 && !dateTooEarly && daysButton}
                 <button className="btn btn-primary mascot-btn" type="submit" disabled={!plan.length || reading}>

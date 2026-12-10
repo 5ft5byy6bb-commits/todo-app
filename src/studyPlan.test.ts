@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays } from './dates'
-import { MAX_STUDY_DAYS, parseTopics, planStudy, studyWindow } from './studyPlan'
+import { MAX_DAYS_AHEAD, parseTopics, planStudy, studyWindow } from './studyPlan'
 
 const today = '2026-03-02'
 const inDays = (n: number) => addDays(today, n)
@@ -47,9 +47,15 @@ describe('planStudy', () => {
     expect(plan.some((s) => s.kind === 'review')).toBe(false)
   })
 
-  it('starts at most MAX_STUDY_DAYS before the test and never before today', () => {
-    const far = planStudy(topics, inDays(90), today)
-    expect(far[0].date).toBe(inDays(90 - MAX_STUDY_DAYS))
+  it('starts today however far away the test is', () => {
+    const far = planStudy(topics, inDays(120), today)
+    expect(far[0].date).toBe(today)
+    expect(far.find((s) => s.kind === 'final')!.date).toBe(inDays(119))
+    // Learning is spread over the first 60% of the time, not crammed into the first days.
+    const learnDates = far.filter((s) => s.kind === 'learn').map((s) => s.date)
+    expect(new Set(learnDates).size).toBe(topics.length)
+    expect(learnDates.at(-1)! > inDays(50)).toBe(true)
+    expect(far.filter((s) => s.kind === 'review').every((s) => s.date >= inDays(72))).toBe(true)
     const near = planStudy(topics, inDays(3), today)
     expect(near.every((s) => s.date >= today)).toBe(true)
   })
@@ -68,8 +74,10 @@ describe('planStudy', () => {
     expect(plan.at(-1)).toEqual({ date: inDays(10), kind: 'test' })
   })
 
-  it('plans nothing when every study day is skipped', () => {
-    expect(planStudy(topics, inDays(3), today, new Set(studyWindow(inDays(3), today)))).toEqual([])
+  it('plans only the test when every study day is skipped', () => {
+    expect(planStudy(topics, inDays(3), today, new Set(studyWindow(inDays(3), today)))).toEqual([
+      { date: inDays(3), kind: 'test' },
+    ])
   })
 })
 
@@ -77,6 +85,7 @@ describe('studyWindow', () => {
   it('lists the days from today up to the day before the test', () => {
     expect(studyWindow(inDays(3), today)).toEqual([inDays(0), inDays(1), inDays(2)])
     expect(studyWindow(today, today)).toEqual([])
-    expect(studyWindow(inDays(90), today)).toHaveLength(MAX_STUDY_DAYS)
+    expect(studyWindow(inDays(90), today)).toHaveLength(90)
+    expect(studyWindow(inDays(5000), today)).toHaveLength(MAX_DAYS_AHEAD)
   })
 })
