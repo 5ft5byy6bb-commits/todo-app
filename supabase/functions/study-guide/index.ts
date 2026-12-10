@@ -295,9 +295,12 @@ async function write(
 ) {
   let guide: z.infer<typeof Guide> | null = null;
   try {
-    const language = input.lang === "de" ? "German" : "English";
+    // The guide follows the language of the topics and files; the app's language only breaks a tie.
+    const appLanguage = input.lang === "de" ? "German" : "English";
     const prompt =
-      `Write the study guide in ${language}.\n` +
+      `Write the whole study guide in the language the topics${input.files.length ? " and attached files" : ""} are written in ` +
+      `(for example German topics mean a German guide). Only if that isn't clear, for example because the topics are ` +
+      `just names or formulas, write it in ${appLanguage}.\n` +
       `Subject: ${input.subject || "(not given, infer it from the topics)"}\n` +
       `Test date: ${input.testDate}\n` +
       (input.topics.length
