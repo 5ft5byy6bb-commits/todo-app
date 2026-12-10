@@ -18,8 +18,11 @@ const MAX_FILES = 5;
 const MAX_FILE_BYTES = 15 * 1024 * 1024; // all files together, to fit one Gemini request
 const STALE_MS = 24 * 60 * 60 * 1000; // files left behind by an unfinished plan are removed after a day
 const DAILY_LIMIT = 10; // guides per user per day, to stay well inside the free tier's limits
-// Tried in order: an alias for Google's newest Flash model, then a fixed one in case the alias is unavailable.
-const MODELS = (Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-latest,gemini-2.5-flash").split(",");
+// Tried in order: Google's newest Flash model, then the lighter models Google recommends,
+// which are often free when the bigger one is busy.
+const MODELS = (Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-latest,gemini-3.5-flash-lite,gemini-flash-lite-latest")
+  .split(",").map((m) => m.trim()).filter(Boolean);
+const RETRY_WAIT_MS = 2000; // a busy model gets one more try after this pause
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -139,8 +142,9 @@ Deno.serve(async (req: Request) => {
     try {
       const parts = await loadFiles(admin, files);
       if (!parts) return reply(413, { error: "too_big" });
-      const found = await gemini(apiKey, TOPICS_SYSTEM, [...parts, { text: "List the topics of this test." }], TOPICS_SCHEMA, Topics);
-      if (!found) return reply(502, { error: "failed" });
+      const result = await gemini(apiKey, TOPICS_SYSTEM, [...parts, { text: "List the topics of this test." }], TOPICS_SCHEMA, Topics);
+      if (!("data" in result)) return reply(502, { error: result.busy ? "busy" : "failed" });
+      const found = result.data;
       const topics = found.topics.map((t) => t.trim().slice(0, 80)).filter(Boolean).slice(0, MAX_TOPICS);
       return reply(200, { subject: found.subject.trim().slice(0, 40), topics });
     } catch (e) {
@@ -198,37 +202,66 @@ async function loadFiles(admin: Admin, paths: string[]): Promise<Part[] | null> 
   return parts;
 }
 
-/** Asks Gemini for JSON in the given shape, trying each model in turn. Null if none managed. */
-async function gemini<T>(apiKey: string, system: string, parts: Part[], schema: object, shape: z.ZodType<T>): Promise<T | null> {
+/**
+ * Asks Gemini for JSON in the given shape, trying each model in turn and a busy one twice.
+ * busy: at least one model was only overloaded or out of free quota for now, so trying later may work.
+ */
+async function gemini<T>(
+  apiKey: string,
+  system: string,
+  parts: Part[],
+  schema: object,
+  shape: z.ZodType<T>,
+): Promise<{ data: T } | { busy: boolean }> {
+  let busy = false;
   for (const model of MODELS) {
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model.trim()}:generateContent`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: system }] },
-            contents: [{ role: "user", parts }],
-            generationConfig: { responseMimeType: "application/json", responseSchema: schema },
-          }),
-        },
-      );
-      if (!res.ok) {
-        console.error(`gemini ${model} ${res.status}`, (await res.text()).slice(0, 300));
-        continue; // e.g. this model isn't available: try the next one
-      }
-      const data = await res.json();
-      const text = (data?.candidates?.[0]?.content?.parts ?? [])
-        .map((p: { text?: string }) => p.text ?? "").join("");
-      const parsed = shape.safeParse(JSON.parse(text));
-      if (parsed.success) return parsed.data;
-      console.error(`gemini ${model} returned an unexpected shape`);
-    } catch (e) {
-      console.error(`gemini ${model} failed`, e instanceof Error ? e.message : e);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const result = await askModel(model, apiKey, system, parts, schema, shape);
+      if (result === "failed") break;
+      if (result !== "busy") return { data: result.data };
+      busy = true;
+      if (attempt === 0) await new Promise((r) => setTimeout(r, RETRY_WAIT_MS));
     }
   }
-  return null;
+  return { busy };
+}
+
+async function askModel<T>(
+  model: string,
+  apiKey: string,
+  system: string,
+  parts: Part[],
+  schema: object,
+  shape: z.ZodType<T>,
+): Promise<{ data: T } | "busy" | "failed"> {
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: [{ role: "user", parts }],
+          generationConfig: { responseMimeType: "application/json", responseSchema: schema },
+        }),
+      },
+    );
+    if (!res.ok) {
+      console.error(`gemini ${model} ${res.status}`, (await res.text()).slice(0, 300));
+      // Overloaded or out of free quota for the moment, versus anything else (e.g. model retired).
+      return res.status === 503 || res.status === 429 ? "busy" : "failed";
+    }
+    const data = await res.json();
+    const text = (data?.candidates?.[0]?.content?.parts ?? [])
+      .map((p: { text?: string }) => p.text ?? "").join("");
+    const parsed = shape.safeParse(JSON.parse(text));
+    if (parsed.success) return { data: parsed.data };
+    console.error(`gemini ${model} returned an unexpected shape`);
+  } catch (e) {
+    console.error(`gemini ${model} failed`, e instanceof Error ? e.message : e);
+  }
+  return "failed";
 }
 
 async function removeFiles(admin: Admin, paths: string[]) {
@@ -272,7 +305,8 @@ async function write(
         : "Topics: (not listed, take them from the attached material)") +
       (input.files.length ? "\nThe attached files are the student's material for this test." : "");
     const files = input.files.length ? await loadFiles(admin, input.files) : [];
-    guide = await gemini(apiKey, SYSTEM, [...(files ?? []), { text: prompt }], GUIDE_SCHEMA, Guide);
+    const result = await gemini(apiKey, SYSTEM, [...(files ?? []), { text: prompt }], GUIDE_SCHEMA, Guide);
+    if ("data" in result) guide = result.data;
   } catch (e) {
     console.error("study guide failed", e instanceof Error ? e.message : e);
   } finally {

@@ -26,14 +26,19 @@ export interface GuideContent {
 }
 
 /** Why something didn't work: no API key yet, the daily limit, files too big, or anything else. */
-export type GuideError = 'not_configured' | 'limit' | 'too_big' | 'failed'
+export type GuideError = 'not_configured' | 'limit' | 'too_big' | 'busy' | 'failed'
 
+const KNOWN: GuideError[] = ['not_configured', 'limit', 'too_big', 'busy']
+
+/** The function answers errors as { error: code }. */
 async function errorOf(error: unknown): Promise<GuideError> {
   if (error instanceof FunctionsHttpError) {
-    const status = (error.context as Response).status
-    if (status === 503) return 'not_configured'
-    if (status === 429) return 'limit'
-    if (status === 413) return 'too_big'
+    try {
+      const code = (await (error.context as Response).json())?.error
+      if (KNOWN.includes(code)) return code
+    } catch {
+      // not JSON: fall through
+    }
   }
   return 'failed'
 }
