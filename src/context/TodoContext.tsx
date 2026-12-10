@@ -219,6 +219,20 @@ export function TodoProvider({ children }: { children: ReactNode }) {
       save(supabase.from('todos').insert(toRow(todo)))
       award(date > todayKey() ? ['first-task', 'plan-ahead'] : ['first-task'])
     },
+    addTodos: (items) => {
+      if (!items.length) return
+      const now = Date.now()
+      const added: Todo[] = items.map((item, i) => ({
+        id: crypto.randomUUID(),
+        title: item.title,
+        completed: false,
+        createdAt: now + i,
+        date: item.date,
+      }))
+      setTodos((prev) => [...prev, ...added])
+      save(supabase.from('todos').insert(added.map(toRow)))
+      award(added.some((t) => t.date > todayKey()) ? ['first-task', 'plan-ahead'] : ['first-task'])
+    },
     toggleTodo,
     deleteTodo: (id) => {
       setTodos((prev) => prev.filter((t) => t.id !== id))

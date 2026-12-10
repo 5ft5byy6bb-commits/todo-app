@@ -3,6 +3,8 @@
  * drawn with the app's own shapes so it reads the same in any language.
  */
 
+import Owl from './Owl'
+
 const CHECK = 'm-5 0.5 3.5 3.5 7-7'
 const PLUS = 'M0 -7V7M-7 0H7'
 const ARROW = 'M-6 0h12M3 -4l4 4-4 4'
@@ -183,4 +185,33 @@ export function LanguageArt() {
   )
 }
 
-export const GUIDE_ART = [CalendarArt, TasksArt, CarryArt, StreakArt, SwipeArt, DevicesArt, LanguageArt]
+/** Study owl: the mascot hands over a plan, spread over the days before a test. */
+export function StudyArt() {
+  const days = [
+    { x: 128, tasks: 2 },
+    { x: 168, tasks: 2 },
+    { x: 208, tasks: 1 },
+  ]
+  return (
+    <Frame>
+      <g transform="translate(22 46)">
+        <Owl size={88} />
+      </g>
+      <path d="M108 68q8-4 12 4" className="art-stroke-accent art-dash" />
+      {days.map((d) => (
+        <g key={d.x}>
+          <rect x={d.x} y="44" width="34" height="96" rx="9" className="art-cell" />
+          <rect x={d.x + 9} y="52" width="16" height="5" rx="2.5" className="art-muted" />
+          {Array.from({ length: d.tasks }).map((_, i) => (
+            <rect key={i} x={d.x + 5} y={68 + i * 22} width="24" height="16" rx="5" className="art-accent-soft" />
+          ))}
+        </g>
+      ))}
+      <rect x="248" y="44" width="34" height="96" rx="9" className="art-accent" />
+      <rect x="257" y="52" width="16" height="5" rx="2.5" className="art-on-accent" />
+      <text x="265" y="104" className="art-text-on-accent">A+</text>
+    </Frame>
+  )
+}
+
+export const GUIDE_ART = [CalendarArt, TasksArt, CarryArt, StreakArt, SwipeArt, DevicesArt, LanguageArt, StudyArt]

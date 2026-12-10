@@ -5,7 +5,7 @@ import { addDays, type DateKey } from '../dates'
 export type SwipeDirection = 'next' | 'prev'
 
 /** Touches that start here are left alone: typing, the calendar overlay, and the screen edges (browser back/forward). */
-const IGNORE = 'input, textarea, .mobile-cal, .mobile-backdrop, .mobile-bar, .tabbar'
+const IGNORE = 'input, textarea, .mobile-cal, .mobile-backdrop, .mobile-bar, .tabbar, .mascot-panel, .mascot-backdrop, .mascot-fab'
 const EDGE = 24
 const MIN_DISTANCE = 60
 const MAX_TIME = 700

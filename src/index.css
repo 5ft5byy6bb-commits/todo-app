@@ -1106,7 +1106,7 @@ button { font: inherit; color: inherit; }
   }
 
   /* Content */
-  .content { padding: 18px 16px calc(var(--tab-h) + env(safe-area-inset-bottom) + 32px); }
+  .content { padding: 18px 16px calc(var(--tab-h) + env(safe-area-inset-bottom) + 88px); }
   .page { gap: 14px; }
   h1 { font-size: 36px; line-height: 40px; }
   .day-header { align-items: flex-end; margin-bottom: 4px; padding-bottom: 18px; }
@@ -1335,3 +1335,172 @@ button { font: inherit; color: inherit; }
 .art-dash-rect { stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 4 4; }
 .art-text-on-accent { fill: #fff; font-family: 'Geist Variable', sans-serif; font-size: 15px; font-weight: 600; text-anchor: middle; }
 .art-text-muted { fill: var(--muted); font-family: 'Geist Variable', sans-serif; font-size: 15px; font-weight: 600; text-anchor: middle; }
+
+/* ---------- Ollie, the study owl ---------- */
+.owl { display: block; overflow: visible; }
+.owl-body { fill: #6c5cf0; }
+.owl-dark { fill: #5244c9; }
+.owl-belly { fill: #c9c2ff; }
+.owl-feather { fill: none; stroke: #8b7bff; stroke-width: 1.4; stroke-linecap: round; }
+.owl-eye { fill: #fff; }
+.owl-pupil { fill: #14121f; }
+.owl-shine { fill: #fff; }
+.owl-wink { fill: none; stroke: #14121f; stroke-width: 2.2; stroke-linecap: round; }
+.owl-beak { fill: #f2b25c; }
+.owl-cap { fill: #1c1b26; stroke: #2c2a3a; stroke-width: 0.8; stroke-linejoin: round; }
+.owl-tassel { stroke: #f2b25c; stroke-width: 1.6; stroke-linecap: round; }
+.owl-tassel-end { fill: #f2b25c; }
+.owl-pupils { animation: owl-blink 5s infinite; transform-origin: 32px 31px; }
+@keyframes owl-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+.mascot-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 1px solid rgba(169, 158, 255, 0.35);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #23213a, #13121c);
+  box-shadow: var(--shadow-lg), 0 10px 30px -10px rgba(139, 123, 255, 0.6);
+  cursor: pointer;
+  animation: owl-bob 3.2s ease-in-out infinite;
+  transition: transform var(--fast) var(--ease);
+}
+.mascot-fab:hover { transform: scale(1.06) rotate(-4deg); animation-play-state: paused; }
+.mascot-fab .owl { margin-top: 4px; }
+@keyframes owl-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+
+.mascot-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(4, 5, 8, 0.55); backdrop-filter: blur(3px); }
+.mascot-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(420px, calc(100vw - 48px));
+  max-height: calc(100dvh - 48px);
+  padding: 18px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  box-shadow: var(--edge), var(--shadow-lg);
+  animation: mascot-in 320ms var(--ease);
+}
+@keyframes mascot-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+}
+.mascot-head { display: flex; align-items: flex-start; gap: 12px; }
+.mascot-head .owl { flex: none; }
+.mascot-speech {
+  position: relative;
+  flex: 1;
+  padding: 10px 13px;
+  background: #1d1b30;
+  border: 1px solid rgba(139, 123, 255, 0.25);
+  border-radius: 14px;
+}
+.mascot-speech::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 18px;
+  width: 12px;
+  height: 12px;
+  background: #1d1b30;
+  border-left: 1px solid rgba(139, 123, 255, 0.25);
+  border-bottom: 1px solid rgba(139, 123, 255, 0.25);
+  transform: rotate(45deg);
+}
+.mascot-speech strong { font-size: 13px; color: var(--accent-ink); }
+.mascot-speech p { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--text); }
+.mascot-close {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mascot-close:hover { background: var(--hover); color: var(--text); }
+
+.mascot-form { display: flex; flex-direction: column; gap: 12px; }
+.mascot-field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--text-2); }
+.mascot-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 16px; /* no iOS zoom */
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  outline: none;
+  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+.mascot-input::placeholder { color: var(--muted); }
+.mascot-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(139, 123, 255, 0.12); }
+.mascot-topics { resize: vertical; line-height: 22px; }
+.mascot-hint { margin: -2px 0 0; font-size: 12.5px; color: var(--muted); }
+.mascot-btn { height: 44px; border-radius: 12px; }
+
+.mascot-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 46dvh;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.mascot-day { margin-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--text-2); }
+.mascot-plan ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.mascot-task {
+  padding: 7px 10px 7px 12px;
+  font-size: 13.5px;
+  background: rgba(255, 255, 255, 0.035);
+  border-left: 3px solid var(--line-strong);
+  border-radius: 8px;
+}
+.mascot-task.is-learn { border-left-color: var(--open); }
+.mascot-task.is-review { border-left-color: var(--accent); }
+.mascot-task.is-final { border-left-color: var(--warn); }
+.mascot-task.is-test { border-left-color: var(--danger); font-weight: 600; }
+.mascot-actions { display: flex; gap: 10px; }
+.mascot-actions .btn { flex: 1; height: 44px; border-radius: 12px; justify-content: center; }
+
+@media (max-width: 860px) {
+  .mascot-fab { right: 16px; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 14px); width: 58px; height: 58px; }
+  .mascot-fab .owl { width: 44px; height: 44px; }
+  .mascot-panel {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: calc(100dvh - var(--bar-h) - env(safe-area-inset-top) - 12px);
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot-fab, .owl-pupils { animation: none; }
+}

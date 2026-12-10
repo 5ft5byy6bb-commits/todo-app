@@ -11,6 +11,8 @@ export interface AchievementToast {
 export interface TodoContextValue {
   todos: Todo[]
   addTodo: (title: string, date: DateKey) => void
+  /** Add several tasks at once (one save, one round of achievements). */
+  addTodos: (items: { title: string; date: DateKey }[]) => void
   toggleTodo: (id: string) => void
   deleteTodo: (id: string) => void
   clearCompleted: () => void

@@ -228,7 +228,38 @@ const en = {
       ['Swipe between days', 'On a phone, swipe left or right anywhere to jump to the next or previous day.'],
       ['One account, every device', 'Your tasks live in your account, so they match on your phone and your computer. Stay signed in with Remember me, or log out anytime.'],
       ['English and German', 'Switch the whole app between English and German whenever you like.'],
+      ['Ollie, your study owl', 'Tap the owl, tell it your test date and topics, and it spreads learning and review sessions over the days before and puts them into your calendar.'],
     ] as [string, string][],
+  },
+
+  mascot: {
+    name: 'Ollie',
+    open: 'Ask Ollie for a study plan',
+    close: 'Close',
+    hello: "Hoot! Got a test coming up? Feed me the topics and I'll plan your studying.",
+    planReady: (tasks: number, days: number) =>
+      `Here's my plan: ${tasks} study ${tasks === 1 ? 'session' : 'sessions'} over ${days} ${days === 1 ? 'day' : 'days'}. Shall I put it in your calendar?`,
+    added: (subject: string) => `Done, it's in your calendar! Good luck${subject ? ` with ${subject}` : ''}, you've got this.`,
+    subject: 'Subject or test',
+    subjectPlaceholder: 'e.g. Maths',
+    date: 'Test date',
+    topics: 'Topics',
+    topicsPlaceholder: 'One per line, e.g.\nFractions\nPercentages\nEquations',
+    topicsHint: (n: number) => (n ? `${n} ${n === 1 ? 'topic' : 'topics'} to learn.` : 'Write each topic on its own line or separate them with commas.'),
+    dateTooEarly: 'Pick a test date after today.',
+    startsLate: (days: number) => `That's a while away. I'll start your plan ${days} days before the test.`,
+    makePlan: 'Make my plan',
+    back: 'Change',
+    addToCalendar: 'Add to calendar',
+    another: 'Plan another test',
+    showPlan: 'Show me',
+    /** A study task's title; subject may be empty. */
+    task: (kind: 'learn' | 'review' | 'final' | 'test', subject: string, topic: string) => {
+      const text =
+        kind === 'learn' ? `Learn ${topic}` : kind === 'review' ? `Review ${topic}` : kind === 'final' ? 'Final review of all topics' : ''
+      if (kind === 'test') return subject ? `📝 ${subject} test` : '📝 Test'
+      return subject ? `${subject}: ${text[0].toLowerCase()}${text.slice(1)}` : text
+    },
   },
 
   /** Title and description of an achievement. */
@@ -446,7 +477,36 @@ const de: Messages = {
       ['Zwischen Tagen wischen', 'Wische auf dem Handy irgendwo nach links oder rechts, um zum nächsten oder vorherigen Tag zu springen.'],
       ['Ein Konto, jedes Gerät', 'Deine Aufgaben liegen in deinem Konto, also sind sie auf Handy und Computer gleich. Bleib mit „Angemeldet bleiben“ angemeldet oder melde dich jederzeit ab.'],
       ['Englisch und Deutsch', 'Stell die ganze App jederzeit zwischen Englisch und Deutsch um.'],
+      ['Ollie, deine Lern-Eule', 'Tipp auf die Eule, nenn ihr Testdatum und Themen, und sie verteilt Lern- und Wiederholungseinheiten auf die Tage davor und trägt sie in deinen Kalender ein.'],
     ],
+  },
+
+  mascot: {
+    name: 'Ollie',
+    open: 'Ollie um einen Lernplan bitten',
+    close: 'Schließen',
+    hello: 'Huhu! Steht ein Test an? Gib mir die Themen und ich plane dein Lernen.',
+    planReady: (tasks, days) =>
+      `Mein Plan: ${tasks} ${tasks === 1 ? 'Lerneinheit' : 'Lerneinheiten'} an ${days} ${days === 1 ? 'Tag' : 'Tagen'}. Soll ich ihn in deinen Kalender eintragen?`,
+    added: (subject) => `Fertig, er steht im Kalender! Viel Erfolg${subject ? ` in ${subject}` : ''}, du schaffst das.`,
+    subject: 'Fach oder Test',
+    subjectPlaceholder: 'z. B. Mathe',
+    date: 'Testdatum',
+    topics: 'Themen',
+    topicsPlaceholder: 'Eins pro Zeile, z. B.\nBrüche\nProzente\nGleichungen',
+    topicsHint: (n) => (n ? `${n} ${n === 1 ? 'Thema' : 'Themen'} zu lernen.` : 'Schreib jedes Thema in eine eigene Zeile oder trenne sie mit Kommas.'),
+    dateTooEarly: 'Wähle ein Testdatum nach heute.',
+    startsLate: (days) => `Das ist noch eine Weile hin. Ich beginne deinen Plan ${days} Tage vor dem Test.`,
+    makePlan: 'Plan erstellen',
+    back: 'Ändern',
+    addToCalendar: 'In den Kalender',
+    another: 'Weiteren Test planen',
+    showPlan: 'Zeig her',
+    task: (kind, subject, topic) => {
+      if (kind === 'test') return subject ? `📝 Test: ${subject}` : '📝 Test'
+      const text = kind === 'learn' ? `${topic} lernen` : kind === 'review' ? `${topic} wiederholen` : 'Alle Themen wiederholen'
+      return subject ? `${subject}: ${text}` : text
+    },
   },
 
   achievement: (a) => {

@@ -10,6 +10,7 @@ import { BookOpen, CalendarIcon, CheckCircle, Circle, Flame, Info, ListIcon, Log
 import { signOut } from '../supabase'
 import { locale, useT } from '../i18n'
 import LanguageSwitch from './LanguageSwitch'
+import Mascot from './Mascot'
 
 export default function Layout() {
   const { todos } = useTodos()
@@ -145,6 +146,7 @@ export default function Layout() {
 
       <AchievementToasts />
       <StreakCelebration />
+      <Mascot />
 
       {/* ---------- Mobile bottom tab bar ---------- */}
       <nav className="tabbar" aria-label={t.main}>
